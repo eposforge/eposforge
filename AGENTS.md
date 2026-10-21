@@ -133,6 +133,7 @@ cross-repo host-stack coordination, and the migration design source
 - Naming and documentation hygiene: `04-standards/01-naming-conventions/naming-conventions.md`
 - Refactoring discipline for mirrored research paths: `04-standards/06-research-mirror/research-mirror.md`
 - Session chairs (judgment seats vs skills vs tools vs component roles): `04-standards/14-session-chairs/session-chairs.md`
+- Product datastore draft (open catalog, not a standard): `docs/product-datastore-draft.md`. Stores named there have been examined. They are not the allowed set.
 
 ---
 
