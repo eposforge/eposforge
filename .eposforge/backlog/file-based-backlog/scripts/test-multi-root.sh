@@ -168,15 +168,15 @@ assert_contains "and is attributed to that root" "${out}" "repoC/"
 cp "${FIXTURE}/C.bak" "${C_DIR}/backlog.md"
 
 # 4. The public root is still leak-scanned, and the private ones still are not.
-printf '\n<!-- see /mnt/raid-storage/secret -->\n' >> "${A_DIR}/backlog.md"
+printf '\n<!-- see /mnt/example/secret -->\n' >> "${A_DIR}/backlog.md"
 out="$(cd "${FIXTURE}" && BACKLOG_ROOTS="${ROOTS}" "${LINT}" 2>&1)"; rc=$?
 assert_eq "a host path in the PUBLIC root fails the run" "${rc}" "1"
 assert_contains "reported as a public-repo leak" "${out}" "public-repo leak"
-sed -i '/mnt\/raid-storage\/secret/d' "${A_DIR}/backlog.md"
-printf '\n<!-- see /mnt/raid-storage/secret -->\n' >> "${B_DIR}/backlog.md"
+sed -i '/mnt\/example\/secret/d' "${A_DIR}/backlog.md"
+printf '\n<!-- see /mnt/example/secret -->\n' >> "${B_DIR}/backlog.md"
 out="$(cd "${FIXTURE}" && BACKLOG_ROOTS="${ROOTS}" "${LINT}" 2>&1)"; rc=$?
 assert_eq "the same path in a PRIVATE root does not" "${rc}" "0"
-sed -i '/mnt\/raid-storage\/secret/d' "${B_DIR}/backlog.md"
+sed -i '/mnt\/example\/secret/d' "${B_DIR}/backlog.md"
 
 echo "--- sweep: a resolved item in a NON-FIRST root ---"
 
