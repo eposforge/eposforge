@@ -51,6 +51,12 @@ Any Adapter for this slot must:
   is a required property of that runner, not a second harness. The
   runner MUST NOT mandate a named vendor. See the
   [candidate catalog](../../03-research/01-architecture/02-components/source-control-ci/test-runners.md).
+- Provide a **guidance conformance** check that satisfies the named
+  sub-contract in
+  [source-control-ci-guidance-conformance.md](./source-control-ci-guidance-conformance.md):
+  pass or fail on inherited guidance comes only from a graph built from
+  declared labels and parsed links; rules are data in fixed query shapes;
+  the label itself stays a reviewed judgment.
 - Run factory-level integration tests as a required PR check where the
   factory chain is in scope. These tests exercise the full component
   chain (Spec Input → Orchestrator → Dev Product → Tool Transport →
@@ -150,6 +156,9 @@ In addition to the universal fields in
 - **Is also:** the owner of the test-runner named sub-contract
   ([source-control-ci-test-runner.md](./source-control-ci-test-runner.md)).
   That file is not a component and MUST NOT be added to the roster.
+- **Is also:** the owner of the guidance-conformance named sub-contract
+  ([source-control-ci-guidance-conformance.md](./source-control-ci-guidance-conformance.md)).
+  Not a component either; MUST NOT be added to the roster.
 - **Is not:** a second kernel harness. One-command detection is a
   required property of the runner.
 - **Is not:** the cross-agent review contract. Review claims are
