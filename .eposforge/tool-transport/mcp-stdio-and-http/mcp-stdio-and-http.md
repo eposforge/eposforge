@@ -33,6 +33,7 @@ source_of_truth: yes
 | `request_modes` | `sync`, `streaming` |
 | `authn_modes` | `none`, `token` |
 | `capability_declaration` | explicit per MCP server declaration |
+| `external_recipients` | declared per MCP server: each outside party that receives call arguments and what may be sent to it; `none` when no call leaves the factory |
 
 ### Repo-specific fields
 
