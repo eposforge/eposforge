@@ -941,3 +941,16 @@ Verify with: `skills/idea-capture/SKILL.md` exists with `name` and a trigger-phr
 Validation: Landed 2026-10-09: skill, wrapper, changelog, evals and the one-paragraph boundary note in the backlog component contract. Designation per Standard 03 requirement 4 is skill (splitting notes, judging duplicates and proposing edges are judgment; no store verb). Evals are written but not yet run by an external grader.
 Resolved: 2026-10-09
 Notes: Filed and resolved in the same sitting so the new skill has an item (precedent: EF-040, EF-043). An adopter asked for somewhere to keep notional ideas so they are not forgotten without turning them into backlog items; the register is that undecided sibling. Its format is kept strictly parseable (entry heading, one `**Label**` per line, typed edge lines) so graph viewers that read file backlogs can read it too.
+
+## Issue EF-102 — MCP standard: a written procedure for adopting an outside server, and the outside-recipient rule
+ID: EF-102
+Title: MCP standard: a written procedure for adopting an outside server, and the outside-recipient rule
+Date: 2026-11-18
+Status: resolved
+Effort: S
+Fix surface: eposforge-pattern
+Tags: security-isolation, agent-policy
+Verify with: `04-standards/04-mcp/README.md` has requirement 8, requiring an adopter-kept procedure for adopting an outside MCP server and listing what each adoption records (locked version and what was reviewed, hosted-versus-local choice with reason, credential source, declared loading scope, outside-recipient rule), and a 2026-11-18 `revised:` line; `01-architecture/02-components/tool-transport.md` has a Contract bullet treating an outside-served capability as a second recipient of call arguments, not covered by the Dev Product's privacy posture, and an `external_recipients` entry under Required Adapter metadata; neither file names an adopter, host or private path.
+Validation: Landed 2026-11-18 in both files. `rg -n "Adopting an existing server|external_recipients" 04-standards/04-mcp/README.md 01-architecture/02-components/tool-transport.md` finds requirement 8, the contract bullet and the metadata entry.
+Resolved: 2026-11-18
+Notes: Filed and resolved in the same sitting (precedent: EF-101). An adopter adding a vendor's market-data MCP server for use in a high-privacy repository found no procedure in the pattern and none in its own instance: three earlier outside servers had each been taken on by hand, one was registered more widely than intended, and an agent following no procedure reached for the Dev Product's own registration command instead of the adopter's declared assignment plane. Two gaps were pattern-level. (1) Tool Transport's privacy duty covered only the Dev Product's vendor, so a server that returns only public data looked harmless even though the questions sent to it can disclose private facts (which assets are held, in what amounts). (2) Duty (a) said to consume existing servers but not how to take one on safely; the pin, credential, scope and disclosure steps are general, while the procedure's concrete steps name instance stores and stay adopter-side. Adjacency: EF-080 (assignment plane the procedure points at), EF-061 (skill-versus-tool designation, unchanged).

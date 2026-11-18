@@ -12,6 +12,8 @@ source_of_truth: yes
 - adopted: 2026-07-17
 - revised: 2026-08-19 (two duties: consume existing MCP, and expose factory
   system-of-record verbs as first-class tools)
+- revised: 2026-11-18 (requirement 8: a written procedure for adopting an
+  outside server, and the outside-recipient rule)
 - supersedes: none
 - declined-options:
   - embedding integration logic in bash scripts or standalone CLI tools
@@ -67,6 +69,25 @@ It does not govern skill layout
    MUST notify the operator and fall back to file-based tools (where
    applicable) rather than silently failing or providing ungrounded
    responses.
+8. **Adopting an existing server is a procedure, not a one-off.**
+   Duty (a) is met repeatedly as outside servers are taken on. An
+   adopter MUST keep one written procedure for adopting an outside MCP
+   server, and each adoption MUST record:
+   - the version taken, with its dependencies locked, and what was
+     reviewed in it — a server's tool descriptions are instructions to
+     the agent, so a version that can change without review can change
+     what the agent is told to do;
+   - whether a vendor-hosted endpoint was chosen over a locally run
+     copy, and why. A hosted endpoint cannot be pinned;
+   - where its credentials come from, through Secrets & Key Management
+     and never in a client configuration file;
+   - which repositories or contexts load it, declared once and applied
+     to every Dev Product's native configuration;
+   - its `external_recipients` rule ([Tool Transport]), written into
+     each repository that loads it.
+
+   The procedure itself is adopter-specific: it names that adopter's
+   secret store, configuration generator and clearance policy.
 
 ## Conformance
 

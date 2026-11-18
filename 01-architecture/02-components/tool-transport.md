@@ -45,6 +45,15 @@ Any Adapter for this slot must:
   - **http** — outbound HTTP calls within policy.
 - Authenticate the calling Dev Product Adapter and apply its declared
   privacy posture.
+- Treat a capability served by an outside party (a vendor API behind a
+  local server, or a server the vendor hosts) as a second recipient.
+  Whatever an agent puts in a call's arguments reaches that party, as
+  well as the Dev Product's vendor. The calling Dev Product's privacy
+  posture does not cover this recipient, so the Adapter declares what
+  may be sent to it (`external_recipients` below), and the adopter
+  applies that rule in every repository that loads the server. A
+  server that only returns public data can still learn private facts
+  from what it is asked.
 - Enforce Agent Policy on every capability call.
 - Read secrets only via the Secrets & Key Management slot.
 - Emit audit events to Audit & Observability for each capability call.
@@ -76,6 +85,10 @@ In addition to the universal fields in
   minimum.
 - `transport_protocol` — wire-level protocol (e.g., MCP, gRPC, HTTP+JSON).
 - `authentication` — how Dev Products authenticate to the Transport.
+- `external_recipients` — each outside party that receives call
+  arguments, with the rule for what may be sent to it (for example:
+  public identifiers only; no amounts, holdings, names or account
+  data). `none` when no call leaves the factory.
 
 ## Boundaries
 
