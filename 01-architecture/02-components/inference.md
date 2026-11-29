@@ -17,8 +17,10 @@ away whether a model runs locally or at a vendor, what privacy posture
 applies, and how cost is metered.
 
 A factory with mixed privacy needs almost always installs multiple
-Inference Adapters (e.g., one frontier vendor for general work, one
-local model for privacy-sensitive workloads).
+Inference Adapters (e.g., one frontier vendor API for general work, a
+`rented-compute` container on scale-to-zero cloud GPUs where vendor
+payload inspection/retention is unacceptable, and a `local` engine for
+workloads that must stay on operator hardware).
 
 ## Contract
 
@@ -29,9 +31,12 @@ Any Adapter for this slot must:
   streaming flag, declared privacy posture.
 - Route the request to the appropriate underlying provider (vendor API
   or local engine).
-- Refuse requests whose declared privacy posture exceeds what the
-  Adapter can provide (e.g., a `privacy: local` request must not be
-  served by a vendor API).
+- Refuse requests whose declared privacy posture is stricter than what
+  the Adapter can provide along the `local` > `rented-compute` >
+  `vendor-no-training` > `vendor-default` scale (for example, a
+  `local` request must not be served by a `rented-compute` or vendor-API
+  Adapter, and a `rented-compute` request must not be served by a
+  `vendor-no-training` API).
 - Report token / time / cost metrics back to Audit & Observability for
   every call.
 - Expose model capabilities (context window, tool calling, vision,

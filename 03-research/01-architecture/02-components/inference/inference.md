@@ -28,8 +28,9 @@ Each entry includes (where known):
 
 - **Type** — vendor API, local engine, hosted self-managed.
 - **Cost tier** — free-OSS, consumer-paid, commercial.
-- **Privacy posture** — `local`, `vendor-no-training`, or
-  `vendor-default` (best-effort summary; verify with the vendor).
+- **Privacy posture** — `local`, `rented-compute`,
+  `vendor-no-training`, or `vendor-default` (best-effort summary;
+  verify with the vendor).
 - **Capabilities** — context window, tool calling, vision,
   reasoning modes.
 - **Notes** — anything notable for Adapter authors.
@@ -72,17 +73,25 @@ Each entry includes (where known):
 - **Notes:** good fit for Dev Products doing data enrichment over
   current web content (e.g., job listing context, company research).
 
-### Azure OpenAI
+### Azure AI Foundry / Azure OpenAI
 
-- **Type:** Microsoft-hosted OpenAI models with enterprise
-  controls.
+- **Type:** Microsoft-hosted frontier and partner model endpoints with
+  enterprise controls.
 - **Cost tier:** commercial.
-- **Privacy posture:** `vendor-no-training` by contract; data
-  residency controls.
-- **Capabilities:** OpenAI model line-up plus Azure-side IAM, VNet
-  integration, content filtering.
+- **Privacy posture:** `vendor-no-training` by contract for models sold
+  directly by Azure (verify partner-model terms individually); data
+  residency controls. Note that no-training is not zero-retention: by
+  default, Azure OpenAI retains prompts and completions up to 30 days
+  for abuse monitoring (with potential human review on flagged content;
+  *Modified Abuse Monitoring* opt-out is gated and phasing out for
+  newer models released from November 2026 onward), and payloads pass
+  through platform content filtering.
+- **Capabilities:** OpenAI model line-up (including `gpt-realtime`
+  speech-to-speech), partner models, Voice Live / Azure Speech, plus
+  Azure IAM, VNet integration, content filtering.
 - **Notes:** appropriate when the operator needs Microsoft-stack
-  alignment or Azure data-residency guarantees.
+  alignment or Azure data-residency guarantees and accepts managed-API
+  content inspection / abuse-monitoring terms.
 
 ---
 
@@ -124,36 +133,65 @@ Each entry includes (where known):
 
 ## Hosted self-managed engines
 
+### Azure Container Apps (Serverless GPUs)
+
+- **Type:** hosted self-managed — operator deploys an inference
+  container (e.g. vLLM, Whisper, open speech/vision weights) on
+  Consumption GPU workload profiles (NVIDIA T4 / A100).
+- **Cost tier:** commercial; per-second GPU/vCPU/memory billing,
+  scale-to-zero with $0 idle compute cost.
+- **Privacy posture:** `rented-compute` — plain container compute
+  inside the operator's Azure tenant and VNet under standard Customer
+  Data / DPA terms; no prompt logging, no 30-day abuse-monitoring
+  store, no platform content-filter inspection, and no third-party
+  model vendor in the loop. Exposure is limited to cloud infrastructure
+  residency and legal process; still must refuse `privacy: local`.
+- **Capabilities:** elastic open-weight or fine-tuned GPU serving
+  billed against Azure consumption/credits; cold-start latency makes
+  scale-to-zero better suited to bursty/batch workloads than live
+  conversation unless `minReplicas: 1` is kept warm.
+- **Notes:** strong middle rung when a workload is too sensitive for
+  managed Foundry APIs (`vendor-no-training`) yet does not justify
+  owning physical `local` GPU hardware.
+
 ### Modal (GPU / serverless model host)
 
 - **Type:** hosted self-managed — operator deploys the inference
   engine (e.g. vLLM) on Modal Functions / GPU capacity; Modal is the
   substrate, not a frontier model vendor.
 - **Cost tier:** commercial; per-second GPU/CPU, scale-to-zero.
-- **Privacy posture:** `vendor-default` (cloud execution; confirm
-  current ToS / data retention for the product surface used —
-  Inference endpoints claim zero data retention for request payloads).
-- **Capabilities:** elastic GPU serving without owning a fleet;
-  multi-cloud capacity; depends on the engine image for tool calling,
-  context window, and streaming.
+- **Privacy posture:** `rented-compute` (cloud container execution with
+  no model-vendor layer or prompt training; confirm current ToS / data
+  retention for the product surface used — Inference endpoints claim
+  zero data retention for request payloads).
+- **Capabilities:** fast cold starts via container/memory snapshots,
+  elastic GPU serving without owning a fleet, wide GPU SKU selection;
+  depends on the engine image for tool calling, context window, and
+  streaming.
 - **Notes:** weaker unique fit than using Modal for **Execution
   Sandbox** (see
   [../execution-sandbox/modal-sandboxes.md](../execution-sandbox/modal-sandboxes.md)).
   Prefer when the factory needs bursty self-hosted open-weight serving
-  without local GPUs. Install as a **separate** Adapter from any Modal
-  Sandbox Adapter; do not conflate the two slots. Still need a local
-  engine Adapter for `privacy: local`.
+  with fast cold starts and without local GPUs. Install as a
+  **separate** Adapter from any Modal Sandbox Adapter; do not conflate
+  the two slots. Still need a local engine Adapter for
+  `privacy: local`.
 
 ---
 
 ## Mixed-provider posture
 
-Factories typically install at least:
+Factories typically install multiple Adapters across the privacy ladder:
 
-- One **frontier vendor** Adapter (Anthropic / OpenAI / xAI) for
-  general work.
-- One **local** Adapter (Ollama / vLLM) for privacy-sensitive
-  workloads (declared `privacy: local` in the Spec Input).
+- One **frontier vendor** Adapter (`vendor-no-training`, e.g.
+  Anthropic / OpenAI / Azure AI Foundry) for general work and low-latency
+  interactive endpoints.
+- Optionally one **`rented-compute`** Adapter (Azure Container Apps
+  Serverless GPUs / Modal) for sensitive open-weight or fine-tuned
+  workloads that must avoid vendor prompt logging and abuse-monitoring
+  retention without requiring dedicated on-prem GPUs.
+- One **`local`** Adapter (Ollama / vLLM) for workloads that must never
+  leave operator hardware (declared `privacy: local` in the Spec Input).
 
 The Inference slot's contract requires that requests with declared
 privacy posture are routed only to Adapters that can honor it —

@@ -141,10 +141,10 @@ Each entry includes (where known):
   (alpha). High concurrency / scale-to-zero without self-managed
   cluster.
 - **Notes:** best **hosted** fit in this catalog for bursty agent
-  sandboxes when privacy posture allows **vendor** execution. **Cannot**
-  satisfy `privacy: local` — compute runs on Modal's cloud. Adapter
-  must refuse local-posture dispatches and always set hard resource
-  limits. Deep research:
+  sandboxes when privacy posture allows **`rented-compute`** (or vendor)
+  execution. **Cannot** satisfy `privacy: local` — compute runs on
+  Modal's cloud. Adapter must refuse local-posture dispatches and always
+  set hard resource limits. Deep research:
   [modal-sandboxes.md](./modal-sandboxes.md). Secondary (separate
   adapter): Modal as hosted GPU inference engine host — see Inference
   catalog if added later.

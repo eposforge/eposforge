@@ -36,8 +36,9 @@ Each entry includes (where known):
 
 - **Type** — IDE extension, CLI / terminal agent, IDE, framework.
 - **Cost tier** — free-OSS, consumer-paid, commercial.
-- **Privacy posture** — `local`, `vendor-no-training`, or
-  `vendor-default` (best-effort summary; verify with the vendor).
+- **Privacy posture** — `local`, `rented-compute`,
+  `vendor-no-training`, or `vendor-default` (best-effort summary;
+  verify with the vendor).
 - **Capabilities** — what task shapes it tends to handle well.
 - **BYOK** — whether you can bring your own model API key (or run a
   local model), versus being locked to a vendor subscription / seat /

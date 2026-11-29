@@ -461,7 +461,7 @@ ef:adapterVersion rdf:type owl:DatatypeProperty ;
 
 ef:privacyPosture rdf:type owl:DatatypeProperty ;
     rdfs:label "privacy_posture" ;
-    rdfs:comment "One of: local, vendor-no-training, vendor-default." ;
+    rdfs:comment "Ordered from least to most exposed — one of: local (operator-controlled hardware; payloads never leave operator infrastructure), rented-compute (operator-controlled container or VM on cloud infrastructure under infrastructure data-processing terms, with no vendor prompt logging, content filtering, abuse-monitoring retention, or training), vendor-no-training (managed vendor API that contractually does not train on payloads, though platform content filtering or bounded abuse-monitoring retention may still apply), vendor-default (vendor standard terms)." ;
     rdfs:domain ef:Adapter ;
     rdfs:range xsd:string .
 

@@ -77,7 +77,7 @@ Contract requirements from
 |---|---|---|
 | Fresh, isolated workspace per sub-task | **Strong** | `Sandbox.create` allocates a new container/VM; no shared host process space with the factory |
 | Resource limits (CPU, memory, wall clock, egress budget) | **Strong** | CPU/memory request+limit; timeout / idle_timeout; egress via block/allowlist (egress *budget* would be adapter-side metering) |
-| Enforce Dev Product privacy posture | **Partial / posture-dependent** | `block_network=True` or tight allowlists can honor "no outbound except approved channels" **for code inside the sandbox**. The sandbox itself still runs on Modal's cloud → **cannot** satisfy `privacy: local` for the *workload location* |
+| Enforce Dev Product privacy posture | **Strong for `rented-compute`; cannot satisfy `local`** | `block_network=True` or tight allowlists honor "no outbound except approved channels" **for code inside the sandbox** with no vendor prompt/payload inspection. The sandbox itself still runs on Modal's cloud → **cannot** satisfy `privacy: local` for workload location |
 | Clean teardown; surface artifacts | **Strong** | `terminate` + exit codes; filesystem copy-out / Volume commit / snapshots as artifact return path |
 | Audit events on create, terminate, policy violation | **Partial** | Lifecycle events + exit codes + dashboard logs are available; blocked domain connections are logged to system output. Full mapping to Audit & Observability is adapter work (webhook/export/SDK poll). Enterprise audit logs exist for workspace actions |
 
@@ -91,7 +91,7 @@ If an instance authored a Modal Execution Sandbox Adapter:
 | `network_policy_modes` | `block_all`, `cidr_allowlist`, `domain_allowlist` (beta), `open_public`, `dynamic_update` (alpha) |
 | `gpu_support` | `true` for gVisor sandboxes; `false` for VM runtime |
 | `state_persistence` | default `false` per sub-task; optional Volume / filesystem snapshot for cross-invocation (declare explicitly) |
-| `privacy_posture` | `vendor` / not `local` — cloud execution always |
+| `privacy_posture` | `rented-compute` (not `local` — cloud execution always) |
 | `cost_hint` | metered per-second CPU/memory/GPU; scale-to-zero between tasks |
 | `invocation_surface` | Modal SDK (Python primary; JS/Go available) |
 
@@ -301,7 +301,7 @@ on how the operator packages the model.
 
 | Inference contract aspect | Modal as Inference Adapter |
 |---|---|
-| Serve models with declared privacy | `vendor` only (not `local`) |
+| Serve models with declared privacy | `rented-compute` (not `local`) |
 | Cost metering | second-based GPU/CPU → map to Audit |
 | Tool calling / streaming | depends on engine you deploy (vLLM, etc.), not Modal itself |
 | Secrets | Modal Secrets + EposForge Secrets slot |

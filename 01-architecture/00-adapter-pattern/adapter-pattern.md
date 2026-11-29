@@ -34,7 +34,11 @@ Adapter:
 - `name` — stable identifier within its component slot.
 - `component` — which slot it fulfills.
 - `version` — semver or equivalent.
-- `privacy_posture` — `local` | `vendor-no-training` | `vendor-default`.
+- `privacy_posture` — `local` | `rented-compute` | `vendor-no-training` | `vendor-default` (ordered from least to most exposed):
+  - `local` — runs on operator-controlled hardware; payloads never leave operator infrastructure.
+  - `rented-compute` — operator-controlled container or VM on cloud infrastructure under infrastructure data-processing terms (for example scale-to-zero cloud GPUs or isolated cloud sandboxes), with no vendor prompt logging, content filtering, abuse-monitoring retention, or training; remaining exposure is cloud infrastructure residency and legal process.
+  - `vendor-no-training` — managed vendor API or service that contractually does not train on customer payloads, though the provider operates the endpoint and may apply platform content filtering or bounded abuse-monitoring retention unless exempted.
+  - `vendor-default` — vendor's standard terms; payloads may be retained or used under default policy.
 - `cost_hint` — coarse cost tier (free, consumer-paid, commercial,
   metered, n/a).
 - `capabilities` — set of capability tags relevant to its component.
