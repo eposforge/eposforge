@@ -42,6 +42,8 @@ citations. Names are self-describing and cannot silently transpose.)
 | Backlog | [backlog.md](backlog.md) | Durable, cross-repo work-item tracker. |
 | Content Safety | [content-safety.md](content-safety.md) | Runtime payload content inspection. |
 | Backup / Data Resilience | [backup-resilience.md](backup-resilience.md) | Backup, restore, and disaster recovery. |
+| Operator Conversation | [operator-conversation.md](operator-conversation.md) | Carries operator turns (typed or spoken) to agent sessions and answers back. |
+| Operator Surface | [operator-surface.md](operator-surface.md) | Durable visual pages agents create and edit for the operator. |
 
 ## Referencing components
 

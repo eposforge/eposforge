@@ -211,6 +211,16 @@ ef:BackupResilienceAdapter rdf:type owl:Class ;
     rdfs:label "Backup / Data Resilience Adapter" ;
     rdfs:comment "An Adapter kind that fulfills the Backup / Data Resilience component slot." .
 
+ef:OperatorConversationAdapter rdf:type owl:Class ;
+    rdfs:subClassOf ef:Adapter ;
+    rdfs:label "Operator Conversation Adapter" ;
+    rdfs:comment "An Adapter kind that fulfills the Operator Conversation component slot." .
+
+ef:OperatorSurfaceAdapter rdf:type owl:Class ;
+    rdfs:subClassOf ef:Adapter ;
+    rdfs:label "Operator Surface Adapter" ;
+    rdfs:comment "An Adapter kind that fulfills the Operator Surface component slot." .
+
 ef:Migration rdf:type owl:Class ;
     rdfs:label "Migration" ;
     rdfs:comment "A named, in-flight transition between two coexisting architectural shapes (legacy and target) within an instance, with a stated completion commitment." .
@@ -900,6 +910,24 @@ ef:BackupResilienceComponent rdf:type ef:Component, skos:Concept ;
     rdfs:comment "Component contract defined (draft). No installed adapter in this instance. Backup, restore, and disaster recovery with declared RPO/RTO." ;
     skos:related ef:SourceControlCIComponent, ef:AuditObservabilityComponent, ef:SecretsKeyManagementComponent .
 
+ef:OperatorConversationComponent rdf:type ef:Component, skos:Concept ;
+    skos:prefLabel "Operator Conversation" ;
+    skos:definition "Operator-tier slot: the turn-taking channel that carries the operator's typed or spoken turns to agent sessions it does not run itself and returns the answers. Harness choice is the operator's explicit pick or the Orchestrator's routing, never the Adapter's own logic. Subscription or OAuth auth only inside the vendor's own client; a harness driven through its SDK, ACP, or a third-party wrapper requires API-key auth even in supervised mode. Every turn reaches Interaction Capture. Voice is a modality of this slot, with speech calls through the Inference Layer. Contract defined (draft). No installed adapter in this instance." ;
+    skos:inScheme ef:KnowledgeTree ;
+    ef:kind ef:NodeKindComponent ;
+    ef:componentMaturity ef:MaturityIntent ;
+    rdfs:comment "Component contract defined (draft). No installed adapter in this instance. Distinct from Spec Input (a conversation may produce Spec Input but does not normalize it), Orchestrator (no routing of its own), Dev Product (the harnesses), and Operator Surface (durable pages). A chat-beside-pages client is one product registered as two Adapters." ;
+    skos:related ef:OperatorSurfaceComponent, ef:InteractionCaptureComponent, ef:RouterComponent, ef:DevProductComponent, ef:SpecInput, ef:InferenceLayerComponent .
+
+ef:OperatorSurfaceComponent rdf:type ef:Component, skos:Concept ;
+    skos:prefLabel "Operator Surface" ;
+    skos:definition "Operator-tier slot: durable visual pages an agent creates and edits for the operator, outliving the session that wrote them. Every page records its owning session. A self-hosted instance is private-network only with a token on every request; telemetry is declared and off by default in an adopter instance; the back channel from a page edit to the owning session is declared. One instance per clearance level, because an instance token typically covers the whole server, unless the Adapter's tenant isolation is a real security boundary. network_scope and auth_mode are declared per instance, not per product. Contract defined (draft). No installed adapter in this instance." ;
+    skos:inScheme ef:KnowledgeTree ;
+    ef:kind ef:NodeKindComponent ;
+    ef:componentMaturity ef:MaturityIntent ;
+    rdfs:comment "Component contract defined (draft). No installed adapter in this instance. A page is not a system of record. Distinct from Audit & Observability (factory events, not operator pages), Spec Input, Orchestrator, and Operator Conversation." ;
+    skos:related ef:OperatorConversationComponent, ef:InteractionCaptureComponent, ef:SecretsKeyManagementComponent, ef:AuditObservabilityComponent .
+
 ### Knowledge-Tree Individuals — Session Chairs and Cross-Agent Review (EF-074 / EF-075)
 
 ef:ChairCollisionTest rdf:type ef:Guidance, skos:Concept ;
@@ -1258,3 +1286,5 @@ ef:ReleaseRingsComponent ef:usesAdapterPattern ef:UniversalAdapterPattern .
 ef:InteractionCaptureComponent ef:usesAdapterPattern ef:UniversalAdapterPattern .
 ef:ContentSafetyComponent ef:usesAdapterPattern ef:UniversalAdapterPattern .
 ef:BackupResilienceComponent ef:usesAdapterPattern ef:UniversalAdapterPattern .
+ef:OperatorConversationComponent ef:usesAdapterPattern ef:UniversalAdapterPattern .
+ef:OperatorSurfaceComponent ef:usesAdapterPattern ef:UniversalAdapterPattern .
