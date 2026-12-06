@@ -60,6 +60,11 @@ Any Adapter for this slot must:
   Adapter, so their privacy posture is declared and enforced like any
   other inference. A spoken turn is captured as its transcript, in the
   same record shape as a typed turn, marked with its modality.
+- **Always-listening voice is allowed.** A wake-word or
+  always-listening voice mode is in scope (operator decision,
+  2026-12-06). It is still a `voice` modality under every rule above:
+  its speech calls go through the Inference Layer at a declared privacy
+  posture, and the turns it carries are captured.
 - **Hand long answers to a page.** When an answer will not read well
   aloud (a table, a diff, a long list), a voice turn may put the answer
   on an [Operator Surface] page and speak only a pointer to it.
@@ -138,8 +143,6 @@ In addition to the universal fields in
 
 ## Open questions
 
-- Whether an always-listening (wake-word) voice mode is in scope or
-  refused.
 - Whether an operator's edit on an [Operator Surface] page that flows
   back to a session is a conversation turn (and so carried and captured
   by this slot) or its own event kind. See the matching question in

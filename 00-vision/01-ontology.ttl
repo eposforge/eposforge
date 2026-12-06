@@ -912,7 +912,7 @@ ef:BackupResilienceComponent rdf:type ef:Component, skos:Concept ;
 
 ef:OperatorConversationComponent rdf:type ef:Component, skos:Concept ;
     skos:prefLabel "Operator Conversation" ;
-    skos:definition "Operator-tier slot: the turn-taking channel that carries the operator's typed or spoken turns to agent sessions it does not run itself and returns the answers. Harness choice is the operator's explicit pick or the Orchestrator's routing, never the Adapter's own logic. Subscription or OAuth auth only inside the vendor's own client; a harness driven through its SDK, ACP, or a third-party wrapper requires API-key auth even in supervised mode. Every turn reaches Interaction Capture. Voice is a modality of this slot, with speech calls through the Inference Layer. Contract defined (draft). No installed adapter in this instance." ;
+    skos:definition "Operator-tier slot: the turn-taking channel that carries the operator's typed or spoken turns to agent sessions it does not run itself and returns the answers. Harness choice is the operator's explicit pick or the Orchestrator's routing, never the Adapter's own logic. Subscription or OAuth auth only inside the vendor's own client; a harness driven through its SDK, ACP, or a third-party wrapper requires API-key auth even in supervised mode. Every turn reaches Interaction Capture. Voice is a modality of this slot, with speech calls through the Inference Layer; always-listening voice is allowed. Contract defined (draft). No installed adapter in this instance." ;
     skos:inScheme ef:KnowledgeTree ;
     ef:kind ef:NodeKindComponent ;
     ef:componentMaturity ef:MaturityIntent ;
