@@ -27,9 +27,9 @@ source_of_truth: yes
     cannot converge deterministically.
   - "trigger a review on every changed line, or leave review triggering solely
     to agent self-declaration" — declined; triggering on trivial edits wastes
-    budget, while pure self-declaration lets large changes opt out. Agent
-    declaration must be bracketed by a computed diff score where the score wins
-    above the ceiling.
+    budget, while pure self-declaration lets large changes opt out. In an
+    installed review harness, agent declaration must be bracketed by a computed
+    diff score where the score wins above the ceiling.
 - related: Standard 08 (agent coding guidelines), Standard 10 (ungameable gate),
   Standard 14 (session chairs), Standard 15 (program-first procedures)
 - spec-version: 1 (`eposforge.crosscheck.{handoff,findings,disposition}/1`)
@@ -83,8 +83,11 @@ adopting instance:
    SHA-256 pinning, and bounded re-ask dispatch. Until an adopter promotes any
    of these overlay programs into the framework code root under
    [Standard 15](../15-program-first-procedures/program-first-procedures.md),
-   they live in the adopter's overlay code root and are verified by the
-   adopter's harness conformance suite.
+   they live in the adopter's declared code roots (`skills/*/scripts` or
+   `.eposforge/**/scripts` in the adopter's factory repository, per Standard 15
+   requirement 7 and
+   [Standard 07](../07-adapter-layout-mirror/adapter-layout-mirror.md)) and are
+   verified by the adopter's harness conformance suite.
 
 ## Normative requirements
 
@@ -132,10 +135,10 @@ adopting instance:
 
 6. **Bracketed review-sizing ("score wins").** Not every edit warrants a
    cross-agent review. The implementer SHOULD declare upfront when work is
-   review-sized (`code`, `design`, or `plan`). An adopting instance's review
-   harness SHOULD bracket that judgment with a deterministic diff-scoring
+   review-sized (`code`, `design`, or `plan`). An adopting instance's installed
+   review harness MUST bracket that judgment with a deterministic diff-scoring
    program using a floor and a ceiling over touched file classes, line counts,
-   sensitive paths, and multi-repository span; when installed:
+   sensitive paths, and multi-repository span:
    - Below the floor: no review is triggered regardless of declaration.
    - Between floor and ceiling: review triggers when declared review-sized.
    - Above the ceiling: review MUST trigger even if declared small — **the score
@@ -176,11 +179,12 @@ adopting instance:
 
 ### 4. Finalization pipeline, vendor diversity, and execution safety
 
-11. **Ordered pre-dispatch checks.** Before spawning a reviewer, finalization
-    MUST run the portable contract checks in order: (a) scope reachability
-    verification, (b) changed-minus-claimed file coverage set arithmetic, and
-    (c) execution of all `class: mechanical` claim commands (plus any
-    standalone [Source Control + CI]
+11. **Ordered pre-dispatch checks (portable programs invoked by adopter finalization).**
+    Before spawning a reviewer, the adopter's finalization pipeline MUST run
+    the portable contract checks in order: (a) scope reachability verification,
+    (b) changed-minus-claimed file coverage set arithmetic, and (c) execution
+    of all `class: mechanical` claim commands (plus any standalone
+    [Source Control + CI]
     [guidance-conformance](../../01-architecture/02-components/source-control-ci-guidance-conformance.md)
     harness claims, which the implementer MUST NOT edit or drop). Where the
     harness disproves a mechanical claim, that failure overrides any subsequent
@@ -203,12 +207,14 @@ adopting instance:
     clearances or under-cleared reviewers unless the payload is explicitly
     redacted to the reviewer's tier. The rendered prompt MUST be pinned by
     SHA-256 (`prompt_sha256`) so post-preparation edits invalidate dispatch.
-14. **Bounded shape-only re-ask.** When a returned `findings` payload fails
-    JSON Schema shape validation alone (for example a renamed property key)
-    while breaking no cross-field integrity rule (every handoff claim still has
-    a verdict), the harness MAY re-ask the same pinned reviewer at most once
-    with the validator's structured error output appended. Missing claim
-    verdicts or cross-field failures MUST fail outright without re-ask.
+14. **Bounded shape-only re-ask (portable validator + adopter harness).** When
+    a returned `findings` payload fails JSON Schema shape validation alone (for
+    example a renamed property key, reported via the portable validator's
+    exit-3 channel) while breaking no cross-field integrity rule (every handoff
+    claim still has a verdict), the adopter's review harness MAY re-ask the
+    same pinned reviewer at most once with the validator's structured error
+    output appended. Missing claim verdicts or cross-field failures MUST fail
+    outright without re-ask.
 15. **Gated inbound command execution.** Executing a reviewer-supplied
     `repro_cmd` on the host to verify `introduced-by-change` versus
     `pre-existing` attribution is an inbound untrusted execution path. The
@@ -229,18 +235,22 @@ adopting instance:
     with zero LLM calls)
 - **Adopter review-harness conformance** (required of an adopting instance that
   installs a cross-agent review harness over the portable contract):
-  - Deterministic, no-LLM regression suites in the adopter's overlay code root
-    MUST verify requirements 12–14: model-vendor diversity (including `unknown`
-    model-vendor refusal and explicit non-silent waiver disclosure), transport
-    clearance recomputed from mapped repository paths refusing understated
-    stamped clearance or under-cleared reviewers, prompt SHA-256 pinning across
-    prepare and dispatch, and bounded single re-ask on validator exit 3 without
-    re-asking missing claim verdicts.
-  - Where the adopter installs automated review triggers (requirements 6–8 and
-    10), no-LLM tests SHOULD also verify diff-score ceiling override ("score
-    wins"), refusal of declared plan paths outside every git work tree,
-    session-bound consent isolation across concurrent windows, and target-shape
-    migration context rendering.
+  - Deterministic, no-LLM regression suites in the adopter's declared code
+    roots (`skills/*/scripts` or `.eposforge/**/scripts`, per Standard 15
+    requirement 7) MUST verify requirements 6 and 11–14: diff-score ceiling
+    override ("score wins"), ordered pre-dispatch execution of scope
+    verification → coverage → mechanical claims before reviewer spawn,
+    model-vendor diversity (including `unknown` model-vendor refusal and
+    explicit non-silent waiver disclosure), transport clearance recomputed from
+    mapped repository paths refusing understated stamped clearance or
+    under-cleared reviewers, prompt SHA-256 pinning across prepare and
+    dispatch, and bounded single re-ask on validator exit 3 without re-asking
+    missing claim verdicts.
+  - Where the adopter installs automated plan-review, consent, and migration
+    hooks (requirements 7–8 and 10), no-LLM tests SHOULD also verify refusal of
+    declared plan paths outside every git work tree, session-bound consent
+    isolation across concurrent windows, and target-shape migration context
+    rendering.
 - **Recall probe after ingest:**
   - "How does cross-agent review work in EposForge, when does it trigger, and
     how does it handle strangler-fig migrations and clearance?" MUST name the
