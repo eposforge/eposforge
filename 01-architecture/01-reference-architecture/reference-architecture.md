@@ -25,7 +25,8 @@ those are instance decisions.
 │  OPERATOR TIER                                                    │
 │  Where the human declares intent. Spec Input authored here.       │
 │  Own tools (editor, terminal, browser): the operator's choice.    │
-│  Constrained slots: Operator Conversation, Operator Surface.      │
+│  Constrained slots: Operator Conversation, Operator Surface,      │
+│  Operator Portfolio.                                              │
 └──────────────────────────┬────────────────────────────────────────┘
                            │
 ┌──────────────────────────▼────────────────────────────────────────┐
@@ -65,7 +66,7 @@ those are instance decisions.
 The external tier is open: EposForge does not constrain which vendors
 are used, only how they're plugged in. The operator tier is open for the
 operator's own tools — editor, terminal, browser — but not wholly
-unconstrained: once agents answer the operator and write for them, two
+unconstrained: once agents answer the operator and write for them, three
 slots apply. The [Operator Conversation] carries the operator's turns
 (typed or spoken) to agent sessions without choosing the harness itself
 or bending a vendor's auth terms, and sends every turn to
@@ -73,7 +74,15 @@ or bending a vendor's auth terms, and sends every turn to
 agents make for the operator, behind a declared auth and network
 boundary, one instance per clearance level. A client that shows chat
 beside those pages is one product registered as two Adapters, not a
-slot of its own.
+slot of its own. The [Operator Portfolio] is the record of the
+operator's efforts: the aim, importance, and priority of each, the
+named lead, the sitting the operator selected, the ceilings the
+operator set, and the rule for what a card face shows. A page that
+shows it is an [Operator Surface] page and follows that slot's
+clearance rule, so efforts that cannot share a page still share one
+portfolio. A lead is a session the operator is in, a worker the
+[Orchestrator] dispatched, or a handoff to a worker elsewhere, and the
+card face is the same in each case.
 
 The Logical Tiers are a **functional** view — *what role does each part
 play?* They are deliberately distinct from the **stabilization** view —
@@ -127,6 +136,8 @@ agents.
   agent sessions and answers back.
 - [Operator Surface] — durable visual pages agents create and edit for
   the operator.
+- [Operator Portfolio] — the record of efforts, ranks, the sitting, and
+  what a card face shows.
 
 **Cross-cutting controls** — components consulted by every other
 component.
@@ -268,8 +279,9 @@ install.
 [Operator Conversation]: ../02-components/operator-conversation.md
 [Interaction Capture]: ../02-components/interaction-capture.md
 [Operator Surface]: ../02-components/operator-surface.md
-[Spec Input]: ../02-components/spec-input.md
+[Operator Portfolio]: ../02-components/operator-portfolio.md
 [Orchestrator]: ../02-components/orchestrator.md
+[Spec Input]: ../02-components/spec-input.md
 [Dev Product]: ../02-components/dev-product.md
 [Tool Transport]: ../02-components/tool-transport.md
 [Source Control + CI]: ../02-components/source-control-ci.md

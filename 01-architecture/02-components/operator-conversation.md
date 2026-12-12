@@ -68,6 +68,13 @@ Any Adapter for this slot must:
 - **Hand long answers to a page.** When an answer will not read well
   aloud (a table, a diff, a long list), a voice turn may put the answer
   on an [Operator Surface] page and speak only a pointer to it.
+- **When an [Operator Portfolio] Adapter is installed, hold turns that
+  an effort starts.** A reply to a turn the operator just sent needs no
+  portfolio and no extra software. A turn an effort initiates waits,
+  unless the portfolio says waiting would break a promise the operator
+  owns or let an irreversible step happen. [Agent Policy] still decides
+  whether that step is allowed. With no portfolio Adapter installed,
+  this rule does not apply.
 - **Read harness credentials only via [Secrets & Key Management]**, and
   emit [Audit & Observability] events for session open, turn carried,
   and harness selected (with who selected it: operator or
@@ -124,6 +131,8 @@ In addition to the universal fields in
   keeping the one-slot-per-Adapter rule in the
   [Adapter Pattern](../00-adapter-pattern/adapter-pattern.md). The
   composed client is not a slot.
+- **Is not:** the [Operator Portfolio]. The portfolio says when a turn
+  may interrupt. This slot carries the turn.
 
 ## Reference implementations
 
@@ -154,6 +163,8 @@ In addition to the universal fields in
 [Interaction Capture]: ./interaction-capture.md
 [Inference Layer]: ./inference.md
 [Operator Surface]: ./operator-surface.md
+[Operator Portfolio]: ./operator-portfolio.md
+[Agent Policy]: ./agent-policy.md
 [Secrets & Key Management]: ./secrets-key-management.md
 [Audit & Observability]: ./audit-observability.md
 [Spec Input]: ./spec-input.md

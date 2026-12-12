@@ -38,6 +38,12 @@ Any Adapter for this slot must:
   as a parallel source of truth is a contract violation.
 - Read secrets only via the [Secrets & Key Management] slot.
 - Emit audit events to [Audit & Observability].
+- When the sub-task descriptor carries an [Operator Portfolio] ceiling,
+  stop before crossing it and return failure-with-diagnosis. How this
+  Adapter staffs workers inside the sub-task stays its own judgment
+  inside that ceiling. Emit a worker count to Audit when this Adapter
+  can do so without a harness-specific hook. When it cannot, the count
+  is absent, and that absence is conformant.
 - Update the Living Spec on any change with observable behavior; refusal
   to do so is a contract violation.
 
@@ -70,6 +76,11 @@ In addition to the universal fields in
   is handled by [Content Safety], the runtime content-safety enforcement point.
 - **Is not:** required to be AI-driven. A deterministic code generator
   can fill this slot if it conforms to the contract.
+- **Is not:** directed, by the operator or the [Orchestrator], in how it
+  staffs workers inside a sub-task. That judgment is the Adapter's.
+  When the descriptor carries a portfolio ceiling, the Contract requires
+  this Adapter to stop before crossing it. A worker count is a counter,
+  not a staffing plan.
 
 ## Reference implementations
 
@@ -85,4 +96,5 @@ for what THIS repo installs.
 [Working Memory]: ./working-memory.md
 [Secrets & Key Management]: ./secrets-key-management.md
 [Audit & Observability]: ./audit-observability.md
+[Operator Portfolio]: ./operator-portfolio.md
 [Content Safety]: ./content-safety.md

@@ -221,6 +221,11 @@ ef:OperatorSurfaceAdapter rdf:type owl:Class ;
     rdfs:label "Operator Surface Adapter" ;
     rdfs:comment "An Adapter kind that fulfills the Operator Surface component slot." .
 
+ef:OperatorPortfolioAdapter rdf:type owl:Class ;
+    rdfs:subClassOf ef:Adapter ;
+    rdfs:label "Operator Portfolio Adapter" ;
+    rdfs:comment "An Adapter kind that fulfills the Operator Portfolio component slot." .
+
 ef:Migration rdf:type owl:Class ;
     rdfs:label "Migration" ;
     rdfs:comment "A named, in-flight transition between two coexisting architectural shapes (legacy and target) within an instance, with a stated completion commitment." .
@@ -827,7 +832,8 @@ ef:AgentPolicyComponent rdf:type ef:Component, skos:Concept ;
     skos:inScheme ef:KnowledgeTree ;
     ef:kind ef:NodeKindComponent ;
     ef:componentMaturity ef:MaturityPartial ;
-    rdfs:comment "tier-yaml adapter installed: generates .claude/settings.json allowlist from policy.tiers.yaml tier-0 rules. Tier-0 (auto-approved) generation is operational. Higher tiers (tier-1 human-review, tier-2 blocked) and formal enforcement are design intent; no runtime enforcement exists beyond the generated settings file." .
+    rdfs:comment "tier-yaml adapter installed: generates .claude/settings.json allowlist from policy.tiers.yaml tier-0 rules. Tier-0 (auto-approved) generation is operational. Higher tiers (tier-1 human-review, tier-2 blocked) and formal enforcement are design intent; no runtime enforcement exists beyond the generated settings file." ;
+    skos:related ef:OperatorPortfolioComponent .
 
 ef:ReleaseRingsComponent rdf:type ef:Component, skos:Concept ;
     rdfs:label "Release Rings" ;
@@ -881,6 +887,7 @@ ef:BacklogComponent rdf:type ef:Component, skos:Concept ;
     ef:kind ef:NodeKindComponent ;
     ef:componentMaturity ef:MaturityShipped ;
     rdfs:comment "file-based-backlog adapter installed: per-repo markdown backlog files under backlog/ with EF- (and adopter-specific) IDs (with repo-scoped prefixes). Beads (bd, Dolt-backed) is available via Gas Town at adopter instances as a complementary agent-facing ledger. The independent backlog graph (items) is distinct from backlog mechanics projected into Scope Spec Graphs. See ef:MultiGraphArchitecture, ef:ScopeSpecGraph, ef:IndependentBacklogGraph, and the file-based-backlog Living Spec." ;
+    skos:related ef:OperatorPortfolioComponent ;
     skos:broader ef:PillarProductEngine .
 
 ef:InteractionCaptureComponent rdf:type ef:Component, skos:Concept ;
@@ -917,7 +924,7 @@ ef:OperatorConversationComponent rdf:type ef:Component, skos:Concept ;
     ef:kind ef:NodeKindComponent ;
     ef:componentMaturity ef:MaturityIntent ;
     rdfs:comment "Component contract defined (draft). No installed adapter in this instance. Distinct from Spec Input (a conversation may produce Spec Input but does not normalize it), Orchestrator (no routing of its own), Dev Product (the harnesses), and Operator Surface (durable pages). A chat-beside-pages client is one product registered as two Adapters." ;
-    skos:related ef:OperatorSurfaceComponent, ef:InteractionCaptureComponent, ef:RouterComponent, ef:DevProductComponent, ef:SpecInput, ef:InferenceLayerComponent .
+    skos:related ef:OperatorSurfaceComponent, ef:OperatorPortfolioComponent, ef:InteractionCaptureComponent, ef:RouterComponent, ef:DevProductComponent, ef:SpecInput, ef:InferenceLayerComponent .
 
 ef:OperatorSurfaceComponent rdf:type ef:Component, skos:Concept ;
     skos:prefLabel "Operator Surface" ;
@@ -925,8 +932,17 @@ ef:OperatorSurfaceComponent rdf:type ef:Component, skos:Concept ;
     skos:inScheme ef:KnowledgeTree ;
     ef:kind ef:NodeKindComponent ;
     ef:componentMaturity ef:MaturityIntent ;
-    rdfs:comment "Component contract defined (draft). No installed adapter in this instance. A page is not a system of record. Distinct from Audit & Observability (factory events, not operator pages), Spec Input, Orchestrator, and Operator Conversation." ;
-    skos:related ef:OperatorConversationComponent, ef:InteractionCaptureComponent, ef:SecretsKeyManagementComponent, ef:AuditObservabilityComponent .
+    rdfs:comment "Component contract defined (draft). No installed adapter in this instance. A page is not a system of record. Distinct from the Operator Portfolio (the record a supervision page shows), Audit & Observability (factory events, not operator pages), Spec Input, Orchestrator, and Operator Conversation." ;
+    skos:related ef:OperatorConversationComponent, ef:OperatorPortfolioComponent, ef:InteractionCaptureComponent, ef:SecretsKeyManagementComponent, ef:AuditObservabilityComponent .
+
+ef:OperatorPortfolioComponent rdf:type ef:Component, skos:Concept ;
+    skos:prefLabel "Operator Portfolio" ;
+    skos:definition "Operator-tier slot: the record of the operator's efforts. Each effort has an outcome the operator named, an aim, an importance and a priority the operator sets, a clearance level, a named lead, and membership in the sitting the operator selected. A lead is a session the operator is in, a worker the Orchestrator dispatched, or a handoff to a worker elsewhere, and the card face is the same in all three cases. The face is filled from records any harness can emit: the standing sentence, the change since the operator last looked, ceilings the operator set with a counter only when a correlated record exists, risks with a next step, decisions that are the operator's, and a capped list of what is coming. A page or an agent read includes only efforts its clearance allows. The operator may open any effort onto its threads, workers, and notes. The outcome, the aim, importance, priority, ceilings, clearance, the sitting, and the lead change only when the operator changes them. The Orchestrator decomposes an effort into sub-tasks and selects a Dev Product for each. Each Dev Product staffs workers inside its sub-task, inside the effort's ceilings. Efforts that cannot share a page still share one portfolio. Contract defined (draft). No installed adapter in this instance." ;
+    skos:inScheme ef:KnowledgeTree ;
+    ef:kind ef:NodeKindComponent ;
+    ef:componentMaturity ef:MaturityIntent ;
+    rdfs:comment "Component contract defined (draft). No installed adapter in this instance. Distinct from Operator Surface (pages that show this record), Operator Conversation (turns; this slot says when one may interrupt), Orchestrator (decomposes an effort into sub-tasks and selects a Dev Product for each; it does not staff workers inside a sub-task), Agent Policy (what an agent may do), Backlog (work items that may hang under an effort), and Dev Product (staffs workers inside a sub-task, inside the effort's ceilings)." ;
+    skos:related ef:OperatorSurfaceComponent, ef:OperatorConversationComponent, ef:RouterComponent, ef:AgentPolicyComponent, ef:BacklogComponent, ef:DevProductComponent, ef:InferenceLayerComponent, ef:AuditObservabilityComponent .
 
 ### Knowledge-Tree Individuals — Session Chairs and Cross-Agent Review (EF-074 / EF-075)
 
@@ -1288,3 +1304,4 @@ ef:ContentSafetyComponent ef:usesAdapterPattern ef:UniversalAdapterPattern .
 ef:BackupResilienceComponent ef:usesAdapterPattern ef:UniversalAdapterPattern .
 ef:OperatorConversationComponent ef:usesAdapterPattern ef:UniversalAdapterPattern .
 ef:OperatorSurfaceComponent ef:usesAdapterPattern ef:UniversalAdapterPattern .
+ef:OperatorPortfolioComponent ef:usesAdapterPattern ef:UniversalAdapterPattern .

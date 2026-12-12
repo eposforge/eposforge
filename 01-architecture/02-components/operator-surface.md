@@ -117,6 +117,9 @@ declared **per instance**:
   a page outlives it. A product offering chat beside pages registers as
   two Adapters, one per slot, per the
   [Adapter Pattern](../00-adapter-pattern/adapter-pattern.md).
+- **Is not:** the [Operator Portfolio]. A page may show the portfolio
+  and its cards. The efforts, the ranks, the sitting, and the rule for
+  what the face shows live in that slot. Deleting a page leaves them.
 
 ## Reference implementations
 
@@ -150,3 +153,4 @@ declared **per instance**:
 [Orchestrator]: ./orchestrator.md
 [Dev Product]: ./dev-product.md
 [Operator Conversation]: ./operator-conversation.md
+[Operator Portfolio]: ./operator-portfolio.md
