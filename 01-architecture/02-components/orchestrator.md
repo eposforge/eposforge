@@ -34,6 +34,12 @@ Any Adapter for this slot must:
   executable by at least one installed Dev Product Adapter.
 - Select a Dev Product Adapter per sub-task using declared metadata
   (privacy, cost, capabilities), [Agent Policy], and the [Spec Graph] when reuse is possible.
+- When selecting a [Dev Product] to sit the `reviewer` session chair for a
+  cross-agent review round
+  ([Standard 16](../../04-standards/16-cross-agent-review/cross-agent-review.md)),
+  require a distinct underlying model vendor from the `implementer` (refusing
+  unnamed model vendors unless an explicit exhaustion waiver is recorded) and
+  honor the payload's recomputed clearance floor under [Agent Policy].
 - Dispatch the sub-task and consume the result.
 - On failure, retry within policy limits, escalate to a different
   Adapter, or fail loudly to the operator. The Orchestrator never silently
@@ -90,5 +96,6 @@ orchestrators, etc.).
 [Spec Input]: ./spec-input.md
 [Agent Policy]: ./agent-policy.md
 [Spec Graph]: ./spec-graph.md
+[Dev Product]: ./dev-product.md
 [Operator Portfolio]: ./operator-portfolio.md
 [Content Safety]: ./content-safety.md

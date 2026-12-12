@@ -35,6 +35,11 @@ Any Adapter for this slot must:
   by resource class, and by **deployment ring** (alpha, beta, preview,
   GA). Ring membership is a required input to every policy decision;
   the decision point must reject requests that do not declare a ring.
+- Declare repository clearance floors and per-Adapter model-vendor and
+  surface clearance ceilings so outbound cross-agent review payloads
+  ([Standard 16](../../04-standards/16-cross-agent-review/cross-agent-review.md))
+  recompute required clearance from touched repository paths and refuse
+  under-cleared or unnamed-vendor reviewers.
 - Enforce ring-lock: declare, per ring, which action classes are
   permitted (tier-1 auto-approve), require human review (tier-2),
   require gated apply (tier-3), or are forbidden entirely (tier-0).

@@ -992,15 +992,15 @@ ef:OperatorChair rdf:type ef:SessionChair, skos:Concept ;
     ef:governedBy ef:SessionChairs ;
     skos:related ef:Operator, ef:ChairCollisionTest .
 
-ef:CrossAgentReviewContract rdf:type ef:Concept, skos:Concept ;
+ef:CrossAgentReviewContract rdf:type ef:Concept, ef:Standard, skos:Concept ;
     skos:prefLabel "cross-agent review contract" ;
-    skos:altLabel "crosscheck", "cross-check", "cross-agent review" ;
-    skos:definition "A decidable contract between the agent that did the work and a different agent that checks it. Three payloads (handoff, findings, disposition), claims recorded as the work happens, and a stop rule over closed-vocabulary fields so termination does not depend on either agent's opinion that it is done. Instance tooling lives under .eposforge/crosscheck-schemas/. Which agent reviews, and at what privacy clearance, is adopter routing policy." ;
+    skos:altLabel "Standard 16", "Cross-Agent Review", "crosscheck", "cross-check", "cross-agent review" ;
+    skos:definition "Adopted standard (04-standards/16-cross-agent-review/) and decidable contract between a Dev Product sitting in the implementer chair and a distinct, vendor-diverse Dev Product sitting in the reviewer chair. Three round-by-round payloads outside every repository (handoff appended live during work, cold-spawned reviewer findings, mandatory disposition before round N+1), plus a mechanical stop rule over closed-vocabulary fields and pre-run mechanical checks. Triggered by agent work-size declaration bracketed by a deterministic diff score where the score wins above the ceiling, with finished plans required in-repository and session-bound up-front operator consent. Integrates strangler-fig migration visibility (file-level legacy_shape_of / .eposforge/legacy-shapes markers, pre-review migration statements, and target-shape reviewer snapshots), recomputed transport clearance from repository paths under Agent Policy, bounded shape-only re-ask, and opt-in gating for inbound repro_cmd execution. Reference schemas and tooling live under .eposforge/crosscheck-schemas/." ;
     skos:inScheme ef:KnowledgeTree ;
     ef:kind ef:NodeKindConcept ;
     ef:lifecycleStatus ef:StatusAdopted ;
     ef:governedBy ef:SessionChairs ;
-    skos:related ef:ReviewerChair, ef:ImplementerChair, ef:UngameableGate, ef:ChairCollisionTest .
+    skos:related ef:ReviewerChair, ef:ImplementerChair, ef:UngameableGate, ef:ChairCollisionTest, ef:DevProductComponent, ef:RouterComponent, ef:AgentPolicyComponent, ef:ProgramFirstProcedures, ef:ProcedureSkillsToPrograms .
 
 ### Adapter Status Individuals
 
@@ -1173,6 +1173,7 @@ ef:TestRunner rdf:type ef:Concept, skos:Concept ;
 # Standard 11 is also typed on ef:PairedChangeEnforcement (Concept + Standard).
 # Standard 12 is also typed on ef:CodeSurfaceEncapsulation (Concept + Standard).
 # Standard 15 is also typed on ef:ProgramFirstProcedures (Concept + Standard).
+# Standard 16 is also typed on ef:CrossAgentReviewContract (Concept + Standard).
 
 ef:ChatEventSchema rdf:type ef:Standard, skos:Concept ;
     skos:prefLabel "Chat Event Schema" ;

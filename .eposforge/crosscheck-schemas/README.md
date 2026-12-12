@@ -4,8 +4,10 @@ The contract between an agent that did the work and a different agent that
 checks it. Three payloads, a mechanical stop rule, and the pure bash + jq tooling
 that makes all three decidable without a model in the loop.
 
-Filed as **EF-075**. Which agent reviews, and at what privacy clearance, is
-adopter routing policy and is deliberately not here.
+Filed as **EF-075**; the normative pattern specification is
+[Standard 16: Cross-Agent Review](../../04-standards/16-cross-agent-review/cross-agent-review.md).
+Which agent reviews, and at what privacy clearance, is adopter routing policy
+and is deliberately not here.
 
 ## Why a contract at all
 

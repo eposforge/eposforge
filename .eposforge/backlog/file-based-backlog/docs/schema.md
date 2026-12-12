@@ -92,6 +92,15 @@ satisfy a hard rule produces a wrong "do not invest" advisory on work that shoul
 be invested in. Do not add `LegacyShapeOf:` to an item unless its own work is
 genuinely still building or extending the legacy shape.
 
+**File-level contact markers.** Because diffuse legacy state often sits across
+files rather than a single backlog ticket, repositories may also mark legacy
+files at the point of contact either by placing `legacy_shape_of: <slug>` in a
+file's opening lines (frontmatter or header comment) or by listing
+`<path> <slug>` in `.eposforge/legacy-shapes` (where a trailing `/` covers a
+directory). Every `<slug>` must match a `Migration:` declared in the backlog;
+converted files remove the marker or flip to `target_shape_of: <slug>` (see
+`04-standards/16-cross-agent-review/cross-agent-review.md` §3).
+
 ## Validation and sweep rules
 
 - `Status: resolved` entries must include both `Validation:` and
