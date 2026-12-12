@@ -6,8 +6,13 @@ that makes all three decidable without a model in the loop.
 
 Filed as **EF-075**; the normative pattern specification is
 [Standard 16: Cross-Agent Review](../../04-standards/16-cross-agent-review/cross-agent-review.md).
-Which agent reviews, and at what privacy clearance, is adopter routing policy
-and is deliberately not here.
+This directory ships the **portable contract layer** (the three JSON Schemas and
+the deterministic claim, scope-verification, coverage, mechanical-check,
+attribution, validation, next-round, and stop-rule programs). The **adopter
+review-harness layer** — who reviews, at what privacy clearance, diff-score
+triggering, plan-placement checks, session-bound consent, strangler-fig
+migration snapshots, prompt rendering/pinning, and reviewer CLI dispatch — is
+adopter overlay policy and tooling and is deliberately not here.
 
 ## Why a contract at all
 

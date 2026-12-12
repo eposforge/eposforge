@@ -96,10 +96,11 @@ genuinely still building or extending the legacy shape.
 files rather than a single backlog ticket, repositories may also mark legacy
 files at the point of contact either by placing `legacy_shape_of: <slug>` in a
 file's opening lines (frontmatter or header comment) or by listing
-`<path> <slug>` in `.eposforge/legacy-shapes` (where a trailing `/` covers a
-directory). Every `<slug>` must match a `Migration:` declared in the backlog;
-converted files remove the marker or flip to `target_shape_of: <slug>` (see
-`04-standards/16-cross-agent-review/cross-agent-review.md` §3).
+`<path> <slug>` in an optional `.eposforge/legacy-shapes` file (where a
+trailing `/` covers a directory; the file may be omitted or comment-only when no
+paths are mapped). Every `<slug>` must match a `Migration:` declared in the
+backlog; converted files remove the marker or flip to `target_shape_of: <slug>`
+(see `04-standards/16-cross-agent-review/cross-agent-review.md` §3).
 
 ## Validation and sweep rules
 

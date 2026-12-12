@@ -1,0 +1,4 @@
+# File-level strangler-fig legacy-shape markers (Standard 16 §3 / backlog schema).
+# Format: <repo-relative-path> <migration-slug>
+# A trailing '/' covers an entire directory. Every <migration-slug> must match a
+# declared `Migration:` field in the backlog. Leave comment-only when unmapped.

@@ -50,12 +50,41 @@ It governs:
 4. Finalization order, vendor-diverse reviewer selection, transport clearance
    recomputation, and inbound command execution guards.
 
-It does not replace the standing [Test runner] under [Source Control + CI] or
+It does not replace the standing [Test runner](../../01-architecture/02-components/source-control-ci-test-runner.md) under [Source Control + CI] or
 the durable merge gate in [ungameable-gate](../10-ungameable-gate/ungameable-gate.md):
 standing properties live in the repository tree and run with no review payload,
 whereas review claims are change-time assertions that frequently graduate into
 standing checks. Which specific vendor agents are installed and what clearance
 tier each repository carries remain adopter routing policy under [Agent Policy].
+
+### Two-layer implementation boundary
+
+Fulfillment of this standard splits across two layers so portable payload
+arithmetic stays vendor-neutral while policy and harness wiring bind in each
+adopting instance:
+
+1. **Portable contract layer (`.eposforge/crosscheck-schemas/`):** ships the
+   three versioned JSON Schemas (`handoff.v1.json`, `findings.v1.json`,
+   `disposition.v1.json`) and adopter-neutral programs for live claim
+   accumulation (`crosscheck-claim`), scope reachability verification
+   (`crosscheck-verify-scope.sh`), coverage set arithmetic
+   (`crosscheck-coverage.sh`), pre-review mechanical claim execution
+   (`crosscheck-run-checks.sh`), gated `repro_cmd` attribution
+   (`crosscheck-attribute.sh`), schema and cross-field validation including the
+   structured shape-only error channel (`validate-payload.sh`), closed-vocabulary
+   loop termination (`crosscheck-decide.sh`), and round N+1 delta creation
+   (`crosscheck-next-round.sh`).
+2. **Adopter review-harness layer (adopter overlay):** binds the portable
+   contract to the instance's installed [Orchestrator], [Agent Policy], and
+   [Dev Product] surfaces — providing diff-score triggering, plan-placement
+   checks, session-bound operator consent records, strangler-fig migration
+   snapshots, vendor-diverse reviewer selection, transport clearance
+   recomputation against the instance's repository map, prompt rendering and
+   SHA-256 pinning, and bounded re-ask dispatch. Until an adopter promotes any
+   of these overlay programs into the framework code root under
+   [Standard 15](../15-program-first-procedures/program-first-procedures.md),
+   they live in the adopter's overlay code root and are verified by the
+   adopter's harness conformance suite.
 
 ## Normative requirements
 
@@ -99,75 +128,81 @@ tier each repository carries remain adopter routing policy under [Agent Policy].
    - **Continue** to round N+1 otherwise, up to a configured round cap
      (`halt`), at which point unresolved findings surface to the operator.
 
-### 2. Review-sizing, score bracketing, plan placement, and consent
+### 2. Review-sizing, score bracketing, plan placement, and consent (adopter harness)
 
 6. **Bracketed review-sizing ("score wins").** Not every edit warrants a
    cross-agent review. The implementer SHOULD declare upfront when work is
-   review-sized (`code`, `design`, or `plan`). A deterministic diff-scoring
-   program MUST bracket that judgment using a floor and a ceiling over touched
-   file classes, line counts, sensitive paths, and multi-repository span:
+   review-sized (`code`, `design`, or `plan`). An adopting instance's review
+   harness SHOULD bracket that judgment with a deterministic diff-scoring
+   program using a floor and a ceiling over touched file classes, line counts,
+   sensitive paths, and multi-repository span; when installed:
    - Below the floor: no review is triggered regardless of declaration.
    - Between floor and ceiling: review triggers when declared review-sized.
-   - Above the ceiling: review triggers even if declared small — **the score
+   - Above the ceiling: review MUST trigger even if declared small — **the score
      wins**.
 7. **In-repository plan placement.** Finished implementation plans and design
-   artifacts MUST reside inside the target repository work tree (for example
-   `.eposforge/backlog/plans/`), linked from their [Backlog] item, never left
-   solely inside a Dev Product's private harness directory or scratchpad where
-   diff scoring and cross-agent review cannot see them. Declaring a plan
-   artifact outside every repository work tree MUST be refused.
-8. **Up-front session-bound operator consent.** In `supervised` mode, operator
-   consent for cross-agent review MUST be asked once up front per review-sized
-   effort (authorizing bounded rounds up to the round cap without per-round
-   prompts), recorded against the owning agent session rather than globally by
-   backlog ID so stale approvals cannot authorize later sessions. Agents MUST
-   NOT record consent on the operator's behalf.
+   artifacts SHOULD reside inside the target repository work tree (for example
+   `.eposforge/backlog/plans/`), linked from their [Backlog] item, rather than
+   left solely inside a Dev Product's private harness directory or scratchpad
+   where diff scoring and cross-agent review cannot see them. An adopter review
+   harness that supports plan review SHOULD refuse a declared plan artifact
+   located outside every repository work tree.
+8. **Up-front session-bound operator consent.** In `supervised` mode, an
+   adopter review harness SHOULD ask operator consent for cross-agent review
+   once up front per review-sized effort (authorizing bounded rounds up to the
+   round cap without per-round prompts) and bind that record to the owning
+   agent session rather than globally by backlog ID so stale approvals cannot
+   authorize later sessions. Agents MUST NOT record consent on the operator's
+   behalf.
 
 ### 3. Strangler-fig migration visibility
 
 9. **File-level legacy-shape markers.** In addition to backlog-level
-   `Migration:`, `LegacyShapeOf:`, and `TargetShapeOf:` fields, adopters MAY
+   `Migration:`, `LegacyShapeOf:`, and `TargetShapeOf:` fields, repositories MAY
    mark legacy-shape files at the point of contact either with
    `legacy_shape_of: <slug>` in the file's opening lines (frontmatter or
-   header comment) or with `<path> <slug>` entries in `.eposforge/legacy-shapes`
-   (where a trailing `/` covers a directory). Every `<slug>` MUST correspond to
-   a declared `Migration:` in the [Backlog].
+   header comment) or with `<path> <slug>` entries in an optional
+   `.eposforge/legacy-shapes` file (where a trailing `/` covers a directory;
+   the file may be omitted or comment-only when no paths are mapped). Every
+   `<slug>` MUST correspond to a declared `Migration:` in the [Backlog].
 10. **Migration declaration and reviewer snapshot.** When any repository in
-    `scope[]` has an active strangler-fig migration, round-1 preparation SHOULD
-    require the implementer to state whether the change touches an active
-    migration and which side (`target` or `legacy`) it follows, refusing
-    unknown migration slugs. Finalization MUST snapshot active migrations and
-    any touched legacy-marked files into the reviewer context so the reviewer
-    evaluates code and plans against the migration's **target shape** rather
-    than surrounding legacy code.
+    `scope[]` has an active strangler-fig migration, an adopter review harness
+    SHOULD require the implementer before round 1 to state whether the change
+    touches an active migration and which side (`target` or `legacy`) it
+    follows (refusing unknown migration slugs), and SHOULD snapshot active
+    migrations plus any touched legacy-marked files into the reviewer context
+    so the reviewer evaluates code and plans against the migration's **target
+    shape** rather than surrounding legacy code.
 
 ### 4. Finalization pipeline, vendor diversity, and execution safety
 
-11. **Ordered pre-dispatch checks.** Finalization MUST run deterministic checks
-    before spawning the reviewer: (a) scope reachability verification, (b)
-    changed-minus-claimed file coverage set arithmetic, and (c) execution of
-    all `class: mechanical` claim commands ( plus any standalone
-    [Source Control + CI] guidance-conformance harness claims, which the
-    implementer MUST NOT edit or drop). Where the harness disproves a
-    mechanical claim, that failure overrides any subsequent reviewer
-    confirmation.
-12. **Vendor-diverse reviewer selection.** Reviewer selection MUST seat the
-    `reviewer` chair on a [Dev Product] cleared for the payload whose
+11. **Ordered pre-dispatch checks.** Before spawning a reviewer, finalization
+    MUST run the portable contract checks in order: (a) scope reachability
+    verification, (b) changed-minus-claimed file coverage set arithmetic, and
+    (c) execution of all `class: mechanical` claim commands (plus any
+    standalone [Source Control + CI]
+    [guidance-conformance](../../01-architecture/02-components/source-control-ci-guidance-conformance.md)
+    harness claims, which the implementer MUST NOT edit or drop). Where the
+    harness disproves a mechanical claim, that failure overrides any subsequent
+    reviewer confirmation.
+12. **Vendor-diverse reviewer selection (adopter harness / [Orchestrator]).**
+    When selecting a [Dev Product] to sit the `reviewer` chair, the adopter's
+    review harness or [Orchestrator] MUST require a cleared adapter whose
     underlying **model vendor** differs from the implementer's model vendor
     (harness CLI identity alone is insufficient when multiple harnesses route
     to the same model vendor). An `unknown` model vendor on either side MUST be
     refused for diversity claims. Same-vendor review is permitted only through
     an explicit, non-silent waiver when all cleared alternate vendors are
-    exhausted, and MUST rewrite the reviewer prompt and audit record to disclose
-    the waiver.
-13. **Transport clearance recomputation and prompt pinning.** Before rendering
-    or dispatching a review prompt, transport MUST recompute the payload's
-    required clearance from the mapped repository paths in `scope[]` (and any
-    embedded paths in the payload) under [Agent Policy], refusing understated
-    stamped clearances or under-cleared reviewers unless the payload is
-    explicitly redacted to the reviewer's tier. The rendered prompt MUST be
-    pinned by SHA-256 (`prompt_sha256`) so post-preparation edits invalidate
-    dispatch.
+    exhausted, and MUST disclose the waiver in the rendered reviewer prompt and
+    audit record.
+13. **Transport clearance recomputation and prompt pinning (adopter harness).**
+    Before rendering or dispatching a review prompt, the adopter's review
+    transport MUST recompute the payload's required clearance from the mapped
+    repository paths in `scope[]` (and any embedded paths in the payload)
+    against the declarations in [Agent Policy], refusing understated stamped
+    clearances or under-cleared reviewers unless the payload is explicitly
+    redacted to the reviewer's tier. The rendered prompt MUST be pinned by
+    SHA-256 (`prompt_sha256`) so post-preparation edits invalidate dispatch.
 14. **Bounded shape-only re-ask.** When a returned `findings` payload fails
     JSON Schema shape validation alone (for example a renamed property key)
     while breaking no cross-field integrity rule (every handoff claim still has
@@ -184,18 +219,35 @@ tier each repository carries remain adopter routing policy under [Agent Policy].
 
 ## Conformance
 
-- Verify standard listing and metadata:
+- **Pattern repository conformance** (verifies this standard and the portable
+  contract layer shipped in `.eposforge/crosscheck-schemas/`):
   - `rg "16-cross-agent-review" 04-standards/README.md AGENTS.md`
   - `python3 .eposforge/source-control-ci/github-and-actions/scripts/check-doc-classification.py 04-standards/16-cross-agent-review/cross-agent-review.md`
   - `python3 .eposforge/source-control-ci/github-and-actions/scripts/check-component-links.py --check`
-- Verify contract schemas and deterministic tooling (no LLM required):
-  - `bash "${EPOSFORGE_HOME:-.}/.eposforge/crosscheck-schemas/test.sh"`
-- Recall probe after ingest:
+  - `bash "${EPOSFORGE_HOME:-.}/.eposforge/crosscheck-schemas/test.sh"` (covers
+    requirements 1–5, 11a–c, 14's validator exit-3 shape-only channel, and 15
+    with zero LLM calls)
+- **Adopter review-harness conformance** (required of an adopting instance that
+  installs a cross-agent review harness over the portable contract):
+  - Deterministic, no-LLM regression suites in the adopter's overlay code root
+    MUST verify requirements 12–14: model-vendor diversity (including `unknown`
+    model-vendor refusal and explicit non-silent waiver disclosure), transport
+    clearance recomputed from mapped repository paths refusing understated
+    stamped clearance or under-cleared reviewers, prompt SHA-256 pinning across
+    prepare and dispatch, and bounded single re-ask on validator exit 3 without
+    re-asking missing claim verdicts.
+  - Where the adopter installs automated review triggers (requirements 6–8 and
+    10), no-LLM tests SHOULD also verify diff-score ceiling override ("score
+    wins"), refusal of declared plan paths outside every git work tree,
+    session-bound consent isolation across concurrent windows, and target-shape
+    migration context rendering.
+- **Recall probe after ingest:**
   - "How does cross-agent review work in EposForge, when does it trigger, and
     how does it handle strangler-fig migrations and clearance?" MUST name the
-    three payloads, the closed-vocabulary mechanical stop rule, diff-score
-    bracketing with in-repo plan placement, strangler-fig migration snapshots,
-    and model-vendor diversity under recomputed transport clearance.
+    three payloads, the closed-vocabulary mechanical stop rule, the split
+    between the portable contract layer and the adopter review-harness overlay,
+    diff-score bracketing with in-repo plan placement, strangler-fig migration
+    snapshots, and model-vendor diversity under recomputed transport clearance.
 
 ## Related
 
@@ -205,16 +257,23 @@ tier each repository carries remain adopter routing policy under [Agent Policy].
 - [../10-ungameable-gate/ungameable-gate.md](../10-ungameable-gate/ungameable-gate.md) —
   standing done-gates in CI; distinct from review-time claims.
 - [../15-program-first-procedures/program-first-procedures.md](../15-program-first-procedures/program-first-procedures.md) —
-  known verification, scoring, coverage, and stop-rule steps live in programs,
-  while irreducible severity and design judgment stay with the reviewer.
+  known verification, coverage, stop-rule, and adopter-overlay scoring/gate
+  steps live in programs, while irreducible severity and design judgment stay
+  with the reviewer.
 - [../../.eposforge/crosscheck-schemas/README.md](../../.eposforge/crosscheck-schemas/README.md) —
-  reference schemas (`handoff.v1.json`, `findings.v1.json`,
-  `disposition.v1.json`) and portable contract programs.
+  the portable contract layer: reference JSON Schemas (`handoff.v1.json`,
+  `findings.v1.json`, `disposition.v1.json`) and adopter-neutral payload,
+  coverage, check-runner, attribution, validation, next-round, and stop-rule
+  programs (adopter routing, scoring, consent, and dispatch sit in the
+  adopter's overlay).
 - [Dev Product] — the surface on which `implementer` and `reviewer` sit.
 - [Orchestrator] — selects a vendor-diverse, cleared reviewer adapter.
 - [Agent Policy] — defines repository clearance tiers and model-vendor trust.
-- [Source Control + CI] — hosts the standing [Test runner] and standalone
-  [Guidance conformance] checker that feeds harness-authored claims into review.
+- [Source Control + CI] — hosts the standing
+  [Test runner](../../01-architecture/02-components/source-control-ci-test-runner.md)
+  and standalone
+  [Guidance conformance](../../01-architecture/02-components/source-control-ci-guidance-conformance.md)
+  checker that feeds harness-authored claims into review.
 - [Backlog] — declares `Migration:` slugs and links in-repository plans.
 
 <!-- component-links (generated by check-component-links.py --write-defs) -->
