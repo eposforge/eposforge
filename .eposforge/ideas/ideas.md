@@ -83,3 +83,37 @@ counted, and that the numbers are redone after each check.
 
 **Edges**
 - overlaps: EF-083 — that item adds an importance axis to portfolio review; expected net value is one candidate design for it
+
+## EF-IDEA-002: Declared night jobs with host conditions
+
+**Story**
+As an operator of a host, I want night work declared as jobs with an order, a load class and named host conditions, so that one start a night runs them when the host has room and skips them, with a reason, when it does not.
+
+**Area**
+other
+
+**Phase** (a guess, not a priority)
+later
+
+**Status**
+idea
+
+**Source**
+Grace Enterprises host plan for a night runner, 2026-12-12. The host built its own runner beside this idea; the idea stays parked.
+
+**Serves**
+Substrate-Agnostic Platform (vision, pillar 1): the operator's substrate runs on declarations rather than one-off clock entries.
+
+**Acceptance criteria** (optional until clearer)
+- [ ] TBD
+
+**Notes / context**
+This is a host-infra pattern beside the Orchestrator, not an Orchestrator adapter. The Orchestrator accepts a spec, decomposes it, picks a dev product, and opens a review. A night job starts an existing unit when the clock, the order and the host allow it. It does not decompose a spec.
+
+The host checked two engines against the current docs on 2026-12-12 and built the small runner itself. Temporal was set aside: a server and a database for a handful of nightly jobs, down on the same nights the storage array is down. Dagu can keep one heavy job at a time across separate files by sharing a queue, but an unmet condition on a job file ends the run aborted, and an unmet condition on a step ends the run succeeded. Neither reports the job as skipped. The decision is in that host's night-runner plan, section 9.
+
+**Open questions**
+- Would an adopter who is not this host want the same job-file shape written as a pattern?
+
+**Edges**
+- overlaps: the primary adopter's night-runner backlog item — that item is one host's runner; this idea is the adopter-neutral pattern it did not become
