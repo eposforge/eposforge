@@ -1,4 +1,4 @@
 # Last full Spec Graph KG rebuild. Written by bulk-rebuild.sh; do not edit by hand.
 # Drift detection for maintain-ontology starts at this commit, not at the last TTL edit.
-commit=e8417229e859e49edee141f94c2217f565b63519
-date=2026-12-06T05:31:29Z
+commit=437748d951de924b3f431bf056ddb394fa2d6082
+date=2026-12-12T21:40:30Z
