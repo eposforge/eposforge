@@ -22,8 +22,8 @@ source_of_truth: yes
 
 | Container | Role | Storage | Build context |
 |---|---|---|---|
-| `dkr-cgnee-api` | Cognee FastAPI backend — **owns** the KG | `./data/cognee_system` (host volume) | `Dockerfile` (extends `cognee/cognee:main`) |
-| `dkr-cgnee-mcp` | MCP server — **stateless proxy** to the API | none (proxy mode) | `Dockerfile.mcp` (extends `cognee/cognee-mcp:main`) |
+| `dkr-cgnee-api` | Cognee FastAPI backend — **owns** the KG | `./data/cognee_system` (host volume) | `Dockerfile` in the compose directory |
+| `dkr-cgnee-mcp` | MCP server — **stateless proxy** to the API | none (proxy mode) | `Dockerfile.mcp` in the compose directory |
 
 The MCP container runs with `API_URL=http://dkr-cgnee-api:8000` so every
 `remember` / `recall` / `forget` MCP tool call is forwarded over HTTP to the
@@ -56,11 +56,11 @@ raw `recall`/`search` output. The wrapper enforces two answering rules:
 
 ### Why this layout, not a single container
 
-The MCP server is `cognee/cognee-mcp:main` (the published MCP-protocol bridge),
-the API is `cognee/cognee:main` (the FastAPI backend). They are separate
-upstream images. The MCP image's `cognee_client.py` is built for either
-direct-mode (own embedded store) or API/proxy mode — we use proxy mode so
-there's a single source of truth.
+The MCP server and the API are separate published images. Each local
+Dockerfile extends a pinned tag; the tag is recorded in that Dockerfile,
+in the compose directory, and is not restated here. The MCP image's
+`cognee_client.py` can run in direct mode (its own embedded store) or
+API/proxy mode. We use proxy mode so there is a single source of truth.
 
 ### Switching modes
 
@@ -71,44 +71,41 @@ there's a single source of truth.
 
 ### Upstream image quirks we patched
 
-`Dockerfile.mcp` patches three bugs in `cognee/cognee-mcp:main` that only
-matter in **direct** mode (they're inert in proxy mode since the LLM calls and
-graph access happen inside the API container). Kept in place as a safety net in
-case proxy mode is ever disabled:
+`Dockerfile.mcp` keeps three direct-mode safety nets. They are inert in
+proxy mode, because the model calls and the graph run in the API container.
+Each source patch skips itself when the upstream file no longer contains
+the old text:
 
-1. `anthropic` Python SDK is missing from the upstream image despite
-   `LLM_PROVIDER=anthropic` being the intended config. Patched: `pip install anthropic`.
-2. `cognee.infrastructure.llm.structured_output_framework.litellm_instructor.llm.anthropic.adapter.AnthropicAdapter.acreate_structured_output` does not pass `max_tokens` to the Anthropic
-   messages API. Patched to set `max_tokens=self.max_completion_tokens`.
-3. `cognee.api.v1.recall.recall()` (cognee 1.0.4) never resolves the default
-   user when `user=None`, so it crashes with `AttributeError: 'NoneType' object has no attribute 'id'`. Patched to call `get_default_user()` — the same pattern `remember()` already uses.
+1. Install the `anthropic` package when the image does not already provide it.
+2. Pass `max_tokens` from `AnthropicAdapter.acreate_structured_output` when
+   that call site still omits it.
+3. Resolve a default user in `recall()` when `user` is still `None`, which
+   otherwise raises `AttributeError: 'NoneType' object has no attribute 'id'`.
 
-The API container (`cognee/cognee:main`, currently `cognee 1.0.7-local` with
-`instructor 1.15.1`, `anthropic 0.86.0`) does not need these patches in
-practice — 82 cognify runs / 0 errors over 48h confirmed.
+The API image does not carry these patches.
 
 ### Confusing-error decoder
 
 | Symptom | Real cause |
 |---|---|
-| `Failed to initialize Ladybug database: Could not map version_code to proper Ladybug version` (a.k.a. `ValueError: Could not map version_code to proper Ladybug version`, `version_code = 40`) | **A masking artifact — never the real cause.** `version_code 40` is the *normal* state: Ladybug 0.16.0 always writes 40, but cognee's migration table only knows 34–39, so any time the primary graph open fails, cognee's fallback path (`adapter.py:154`, `except RuntimeError:`) calls `read_ladybug_storage_version`, which throws this ValueError and **swallows the real `RuntimeError`**. The real error is one of at least two things, and you must unmask it before choosing a recovery — see **[Unmasking the real Ladybug open error](#unmasking-the-real-ladybug-open-error-do-this-first)** below. Two known primary errors: (a) `Could not set lock on file` → lock contention (a second process, or a stale lock from a prior run — but MCP in proxy mode does *not* hold the file, so a "second process" is rare here); (b) `Corrupted wal file. Read out invalid WAL record type` → a torn/corrupt `cognee_graph_ladybug.wal`, typically from an unclean shutdown (power loss, `kill -9`, hung teardown). **Do not "migrate", and do not wipe blindly** — the recovery differs per primary error. |
+| `Could not map version_code to proper Ladybug version` | The catalog's storage code is absent from this image's map. The open path catches that and retries, so the message is not the underlying fault. An older image raised the same text for storage code 40 and hid the real open error behind it; this image maps that code and does not use it as the mask. Read the primary error with the **[isolated-copy probe](#unmasking-the-real-ladybug-open-error-do-this-first)** before choosing a recovery. Two known primary errors: (a) `Could not set lock on file` → lock contention (a second process, or a stale lock from a prior run — MCP in proxy mode does not hold the file); (b) `Corrupted wal file. Read out invalid WAL record type` → a torn `cognee_graph_ladybug.wal`, typically from an unclean shutdown (power loss, `kill -9`, hung teardown). **Do not migrate, and do not wipe, from this message alone.** |
 | `database is locked` or `no such table: data` during bulk cognify | Cognee internal SQLite worker-concurrency. A large (80+ doc) batch spawns concurrent writer tasks; if any task holds a lock past the batch, subsequent re-runs hit it. Recovery: re-run the same `cognee-sync --added` command — the second pass picks up all missed docs cleanly. If the second pass also fails, restart `dkr-cgnee-api` to clear stale in-process locks, then re-run. |
-| `Recall failed: 'NoneType' object has no attribute 'id'` | cognee 1.0.4 in the MCP image only. Already patched in `Dockerfile.mcp`. Won't appear in proxy mode. |
+| `Recall failed: 'NoneType' object has no attribute 'id'` | Direct-mode MCP recall with no user. The MCP overlay patches that call site when the old source is still present. Proxy mode does not hit it. |
 | `HTTP 404 Could not find session` after a restart | Expected — SSE sessions don't survive container recreation. Reconnect via Claude Code's `/mcp`. |
 
 ### Unmasking the real Ladybug open error (do this first)
 
-Because cognee swallows the primary `RuntimeError` (see the decoder row above),
-the `version_code 40` message tells you nothing about the actual fault. Recover
-the real error **non-destructively** by opening an *isolated copy* of the graph
-— never the live files — so the probe cannot touch the WAL or take a lock on the
-real DB:
+On a `RuntimeError` whose text mentions a WAL, the API adapter deletes that
+WAL and retries. That drops uncommitted transactions. See the error on an
+isolated copy first — never the live files — so the probe cannot touch the
+WAL or take a lock on the real database. The store path is the image's
+`SYSTEM_ROOT_DIRECTORY`, not a path inside the source tree.
 
 ```bash
 docker exec dkr-cgnee-api sh -c '
   mkdir -p /tmp/lbprobe
-  cp /app/cognee/.cognee_system/databases/cognee_graph_ladybug     /tmp/lbprobe/g
-  cp /app/cognee/.cognee_system/databases/cognee_graph_ladybug.wal /tmp/lbprobe/g.wal 2>/dev/null
+  cp "$SYSTEM_ROOT_DIRECTORY/databases/cognee_graph_ladybug" /tmp/lbprobe/g
+  cp "$SYSTEM_ROOT_DIRECTORY/databases/cognee_graph_ladybug.wal" /tmp/lbprobe/g.wal 2>/dev/null
   python - <<PY
 from ladybug import Database
 try:
@@ -181,7 +178,7 @@ rm -f.eposforge/spec-graph/cognee/sync/.cognee-state.db
 |---|---|
 | `name` | `cognee-ontology-preprocessor` |
 | `component` | `spec-graph` |
-| `version` | `unpinned` (latest `cognee` release) |
+| `version` | `unpinned` |
 | `status` | `experimental` |
 | `privacy_posture` | `vendor-default` (Anthropic for LLM; OpenAI for embeddings during indexing) |
 | `cost_hint` | metered (Anthropic + OpenAI APIs for indexing) |
@@ -255,18 +252,14 @@ unanchored runs keep their LLM-improvised `EntityType` taxonomy.
   cognify so new/changed docs anchor against the current ontology.
   Raw backlog paths are filtered at the caller (see update-spec-graph skill and bulk-rebuild).
 
-**The uploaded ontology must be RDF/XML, not Turtle (cognee 1.0.7-local quirk).**
-`RDFLibOntologyResolver`'s file-object load path (the one the upload endpoint
-uses) parses with a hardcoded `format="xml"`, so a Turtle file uploaded as
-`eposforge.owl` fails to parse, the graph falls back to `None`, and the
-class/individual lookup is empty. Symptom: cognify "succeeds" with `ontologyKey`
-set, but the API log shows `OntologyAdapter: No close match found for '<x>' in
-category 'classes'/'individuals'` for *everything* and every node carries
-`ontology_valid: false` — i.e. nothing anchored. `cognee-sync`'s
-`upload_ontology` therefore converts Turtle → RDF/XML (via `rdflib`) before
-upload; the on-disk source of truth stays `00-vision/01-ontology.ttl`. Verified
-fix: the resolver then reports `Lookup built: 46 classes, 60 individuals` and
-matches `concept`/`component`/`adapter`/`darkfactory`/`pillar`.
+**`cognee-sync` uploads the ontology as RDF/XML.** The on-disk source of
+truth stays `00-vision/01-ontology.ttl`. `upload_ontology` converts Turtle
+to RDF/XML (via `rdflib`) before `POST /api/v1/ontologies`. The installed
+resolver tries several RDF formats, Turtle included, so a Turtle body is
+not by itself a failed upload. If the API log shows `OntologyAdapter: No
+close match found for '<x>' in category 'classes'/'individuals'` for
+everything and every node carries `ontology_valid: false`, the uploaded
+ontology did not load and nothing anchored.
 
 **Ontology changes require a full rebuild with a KG wipe — not an incremental run.**
 Two compounding reasons: (1) no retroactive re-anchoring, so a changed ontology
@@ -303,7 +296,7 @@ deployment — not the upstream Cognee spec — and may change with container up
 | Method | Path | Notes |
 |---|---|---|
 | `POST` | `/api/v1/add` | Add files to a dataset; creates dataset if absent |
-| `POST` | `/api/v1/cognify` | Explicit KG extraction (normally implicit — see below) |
+| `POST` | `/api/v1/cognify` | Explicit KG extraction. `add` does not do this — see below |
 | `POST` | `/api/v1/search` | Query the KG; `search_type` required |
 | `GET` | `/api/v1/datasets` | List all datasets |
 | `GET` | `/api/v1/datasets/{dataset_id}/data` | List data items in a dataset |
@@ -333,16 +326,11 @@ deployment — not the upstream Cognee spec — and may change with container up
 
 ### Pipeline behavior
 
-- **Cognify is NOT implicit on `add_file` (cognee 1.0.7+).** Prior Phase 1
-  observation said cognify ran synchronously during `POST /api/v1/add`. That
-  was true in earlier cognee versions; in 1.0.7-local only the
-  `resolve_data_directories` + `ingest_data` tasks fire — the graph-extraction
-  tasks (`classify_documents`, `extract_graph_and_summarize`) do NOT run.
-  Files land in raw storage and become listable via `list_documents`, but no
-  DocumentChunk / Entity nodes are created. **`POST /api/v1/cognify` is
-  required** to populate the KG. `cognee-sync` calls it automatically at the
-  end of each CLI invocation (unless `--no-cognify` is passed). Direct
-  callers must do the same.
+- **Adding a file does not extract the graph.** `POST /api/v1/add` stores
+  the file and makes it listable. No DocumentChunk or Entity nodes are
+  created. **`POST /api/v1/cognify` is required** to populate the KG.
+  `cognee-sync` calls it at the end of each CLI invocation (unless
+  `--no-cognify` is passed). Direct callers must do the same.
   - **Symptom to recognize:** `recall` returns "context does not contain
     information about X" for content you know was just added. Before suspecting
     embeddings or search bugs, check `TextDocument` node count in the graph vs
@@ -533,6 +521,5 @@ Unicode literals in print strings in test files, when targeting a cp1252 termina
 
 | Gap | Impact | Upgrade path |
 |---|---|---|
-| Unpinned `cognee` version | Breaking API changes may silently change graph schema or ontology resolution | Pin version in `requirements.txt` once the adapter is promoted from experimental |
 | No audit events | Indexing runs are not logged to the Audit & Observability slot | Wire structured events when a factory Audit Adapter is installed |
 | Ontology change forces full KG wipe + rebuild | Content-hash dedup skips re-extraction; anchoring is not retroactive | Verify whether a new `ontologyKey` defeats dedup; if so, incremental re-anchor is possible |
