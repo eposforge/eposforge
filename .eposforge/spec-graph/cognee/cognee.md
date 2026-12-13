@@ -378,6 +378,11 @@ Keyed by dataset UUID, not a flat status dict:
 
 **Use `CHUNKS` for deterministic content assertions in tests.** `GRAPH_COMPLETION`
 may echo a token name in LLM prose even when the token is not present in the KG.
+The agent-facing MCP tools `search` and `recall` refuse `CHUNKS`,
+`CHUNKS_LEXICAL`, and `FEELING_LUCKY`. An unset recall is answered from the
+knowledge graph; a session with no datasets is searched first, and a miss
+continues as a graph answer. Tests call the API directly. The API still
+routes a null search type on its own.
 
 `IndexSchema` dict keys: `id`, `text`, `type` (`"IndexSchema"`), `created_at`
 (epoch ms), `updated_at`, `ontology_valid`, `version`, `topological_rank`,

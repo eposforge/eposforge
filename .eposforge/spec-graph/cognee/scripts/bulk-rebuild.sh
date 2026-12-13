@@ -18,8 +18,10 @@
 #
 # Ontology changes: this script does NOT wipe the knowledge graph. Because
 # cognee dedups on content hash, re-running over unchanged docs will not
-# re-anchor them against a changed ontology. After editing the ontology,
-# first perform the KG wipe (see.eposforge/spec-graph/cognee/MAINTENANCE.md
+# re-anchor them against a changed ontology. An update the operator asked
+# for is a wipe and then this script. See skills/update-spec-graph/SKILL.md.
+# Do not run this script as the whole update. After the operator agrees,
+# wipe first (see .eposforge/spec-graph/cognee/MAINTENANCE.md
 # "Recovery procedures") and THEN run this script.
 #
 # Prerequisites:

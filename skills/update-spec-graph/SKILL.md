@@ -1,6 +1,6 @@
 ---
 name: update-spec-graph
-description: Keeps the Cognee Spec Graph (Component 6) knowledge graph in sync with the repo. Use to update the KG after doc changes (incremental), rebuild it from scratch or after editing the ontology (full), or when recall is stale, the graph looks wrong, or entities are not ontology-anchored.
+description: Keeps the Cognee Spec Graph (Component 6) knowledge graph in sync with the repo. When the operator asks to update or rebuild the KG, say you will wipe the graph and rebuild it, ask for the go-ahead, and on a yes do both. Incremental sync is only for specific document changes with the ontology unchanged. Also use when recall is stale, the graph looks wrong, or entities are not ontology-anchored.
 target_shape_of: procedure-skills-to-programs
 ---
 
@@ -14,6 +14,19 @@ separate concern owned by [maintain-ontology](../maintain-ontology/SKILL.md):
 edit the TTL there, then come here to rebuild. Adapter-level deployment topology,
 API behavior, and recovery procedures live in
 [cognee.md](../../.eposforge/spec-graph/cognee/cognee.md).
+
+## When the operator asks to update the graph
+
+If you read the request as "update the knowledge graph with the latest changes" — rebuild it, refresh it, bring it up to date — stop. That is a wipe followed by a rebuild. `bulk-rebuild.sh` does not wipe the graph. Running it on the graph that is already there leaves the old nodes in place, and a changed ontology does not attach.
+
+Do these steps in order. Do not start a script before step 3.
+
+1. Tell the operator what you will do. You will wipe the current graph, then rebuild it from the current files. The graph that is there now will be replaced. The reload script alone does not do this.
+2. Ask for the go-ahead. Wait. A yes to that plan authorizes the wipe. Do not require a special phrase. Do not start the reload while you wait.
+3. On a yes, wipe the graph (the recovery procedure in [MAINTENANCE.md](../../.eposforge/spec-graph/cognee/MAINTENANCE.md)), then run `bulk-rebuild.sh`. On anything else, stop.
+4. A second pass of that same rebuild re-runs only the reload script, to pick up documents the first pass missed. Do not wipe again.
+
+A request to sync specific documents, with the ontology unchanged, stays on the incremental path below.
 
 ## Pick the path first: incremental vs full
 
@@ -72,23 +85,11 @@ Notes:
 
 ## Full rebuild path (ontology change, or from scratch)
 
-Two steps. **Step 1 (KG wipe) is mandatory for an ontology change** — skipping
-it means dedup leaves the old anchoring in place.
+Do this only after the operator has said yes to the wipe-and-rebuild plan above. Wipe first, then rebuild. Skipping the wipe leaves the old anchoring in place.
 
 ### 1. Wipe the KG
 
-Per cognee.md §Recovery procedures (this destroys the entire KG):
-
-```bash
-COMPOSE_FILE=<docker-volume-mounts>/cognee/docker-compose.yml
-docker compose -f "$COMPOSE_FILE" stop dkr-cgnee-api
-# sudo rm -rf <docker-volume-mounts>/cognee/data/cognee_system
-# sudo mkdir -p <docker-volume-mounts>/cognee/data/cognee_system
-# sudo chown -R <operator-user>: <docker-volume-mounts>/cognee/data/cognee_system
-docker compose -f "$COMPOSE_FILE" start dkr-cgnee-api
-# Wait ~10s for the health check before rebuilding.
-# (Use concrete values only in private adopter runbooks.)
-```
+Run the recovery procedure in [MAINTENANCE.md](../../.eposforge/spec-graph/cognee/MAINTENANCE.md). That is the only wipe procedure. It takes a backup and starts the containers with `compose-with-secrets.sh`. Do not invent a second wipe from this skill, and do not use plain `docker compose` for it.
 
 ### 2. Rebuild
 

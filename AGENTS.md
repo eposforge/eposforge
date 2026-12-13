@@ -185,8 +185,8 @@ Use this workflow when the user provides a description of additions, deletions, 
   *   **Living Spec Contract:** If creating or updating a spec (e.g., `.eposforge/SPEC.md` or `01-architecture/02-components/*.md`), ensure it contains: Purpose, Observable Behavior, Inputs/Outputs, Dependencies, Non-functional Bounds (Metadata Table), and Versioning Policy.
   *   **Metadata Tables:** Ensure every Adapter and Component doc includes a machine-readable metadata table per the [Adapter Pattern](01-architecture/00-adapter-pattern/adapter-pattern.md).
 4.  **Validate & Rebuild:**
-  *   Once files are updated, offer to perform the required steps to rebuild the Spec Graph:
-      - Cognee (default): from `"${EPOSFORGE_HOME:?set EPOSFORGE_HOME}"/.eposforge/spec-graph/cognee/sync`, run `epos-secrets uv run cognee-sync --modified <changed-files>` (see sync/README.md for setup; use `--added` for new files, `--deleted` for removed files)
+  *   Once files are updated, offer to perform the required steps to rebuild the Spec Graph. If the ontology changed, or the operator asked to update the knowledge graph, use the wipe-then-rebuild plan under "Updating the knowledge graph" below. Do not run the reload on the existing graph.
+      - Cognee, documents only, ontology unchanged: from `"${EPOSFORGE_HOME:?set EPOSFORGE_HOME}"/.eposforge/spec-graph/cognee/sync`, run `epos-secrets uv run cognee-sync --modified <changed-files>` (see sync/README.md for setup; use `--added` for new files, `--deleted` for removed files)
       - GraphRAG (fallback): `bash "${EPOSFORGE_HOME:?set EPOSFORGE_HOME}"/.eposforge/spec-graph/graphrag/scripts/rebuild.sh`
 
 ---
@@ -232,7 +232,7 @@ Operational conventions retained here:
   canonical location. Create-side contract (including when the artifact
   must be a Tool Transport tool instead of a skill):
   `04-standards/03-agent-skills/agent-skills.md`.
-- Syncing to the Spec Graph (Cognee, default): from `"${EPOSFORGE_HOME:?set EPOSFORGE_HOME}"/.eposforge/spec-graph/cognee/sync`, run `epos-secrets uv run cognee-sync --modified <files>` (use `--added`/`--deleted` as appropriate; see sync/README.md for setup and full-corpus seed).
+- Syncing to the Spec Graph (Cognee, default) is only for documents, and only when the ontology file is unchanged. Do not pass `00-vision/01-ontology.ttl` to `--added` or `--modified`. Run `bash "${EPOSFORGE_HOME:?set EPOSFORGE_HOME}/.eposforge/spec-graph/cognee/scripts/sync-incremental.sh" <base-commit>`. If the ontology changed, or the operator asked to update the knowledge graph, use "Updating the knowledge graph" below. Do not run the reload on the existing graph.
 - Rebuilding the Spec Graph (GraphRAG, fallback): `python "${EPOSFORGE_HOME:?set EPOSFORGE_HOME}"/.eposforge/secrets-key-management/bin/epos-secrets -- bash "${EPOSFORGE_HOME:?set EPOSFORGE_HOME}"/.eposforge/spec-graph/graphrag/scripts/rebuild.sh`
   (secrets are declared in [.eposforge/secrets-key-management/sops-age/secrets.toml](.eposforge/secrets-key-management/sops-age/secrets.toml)).
 - **Technical findings go in the repo, not personal memory.** When you discover
@@ -294,84 +294,45 @@ status: active
 
 ### Updated Instructions for Regenerating Graph DB
 
-#### Primary Path: `cognee-sync`
+The steps live in `skills/update-spec-graph/SKILL.md`. The split, so these instructions cannot be followed into the wrong path:
 
-**Overview:** `cognee-sync` is the default incremental sync tool for the Cognee knowledge graph. It handles per-file add, update, and delete operations via the Cognee HTTP API. The process involves three sequential steps: updating the ontology, running the sync, and validating results.
+- Documents only, and `00-vision/01-ontology.ttl` is unchanged: incremental sync. Do not pass that file to `--added` or `--modified`. Run `bash "${EPOSFORGE_HOME:?set EPOSFORGE_HOME}/.eposforge/spec-graph/cognee/scripts/sync-incremental.sh" <base-commit>`.
+- The ontology changed, or the operator asked to update or rebuild the knowledge graph: wipe the current graph, then rebuild. Do not run an incremental sync, and do not run `bulk-rebuild.sh` on the graph that is already there. Follow "Updating the knowledge graph" below.
 
----
-
-1. **Update/Verify Ontology (Prerequisite)**:
-  - The ontology file (`00-vision/01-ontology.ttl`) must be updated **before** running cognee-sync.
-   - The ontology is uploaded to Cognee and used to ground entity extraction during cognify—ensuring extracted entities align with your defined class IRIs and relationships.
-  - If you have modified vocabulary terms, added new entity types, or changed relationships, ensure the corresponding changes are reflected in `00-vision/01-ontology.ttl` (OWL/Turtle format).
-   - Verify the ontology is syntactically valid before proceeding (use an RDF validator or Protégé).
-
-2. **Prerequisites (Environment)**:
-   - Ensure the following environment variables are set:
-     - `COGNEE_API_URL`: Base URL of the Cognee HTTP API.
-     - `COGNEE_API_TOKEN`: Optional bearer token.
-     - `COGNEE_DATASET_NAME`: Defaults to `eposforge-sync`.
-   - The `dkr-cgnee-api` container must be running and reachable.
-
-3. **Run cognee-sync**:
-   - Navigate to the `cognee/sync` directory:
-     ```bash
-     cd .eposforge/spec-graph/cognee/sync
-     ```
-   - Always include the ontology file when adding or modifying files:
-     - **Add new files and ontology**:
-       ```bash
-      epos-secrets uv run cognee-sync --added 00-vision/01-ontology.ttl path/to/file.md
-       ```
-     - **Modify existing files and update ontology**:
-       ```bash
-      epos-secrets uv run cognee-sync --modified 00-vision/01-ontology.ttl path/a.md path/b.md
-       ```
-     - **Delete files**:
-       ```bash
-       epos-secrets uv run cognee-sync --deleted path/old.md
-       ```
-     - **Check sync status**:
-       ```bash
-       epos-secrets uv run cognee-sync --status
-       ```
-
-4. **Validation**:
-   - After sync completes, verify that:
-     - The knowledge graph reflects the new or updated ontology classes and relationships.
-     - Entity nodes are anchored to the ontology IRIs (discoverable via `/api/v1/datasets/{dataset_id}/graph` endpoint).
-     - Search queries return results aligned with the updated ontology structure.
-   - If discrepancies appear, check the ontology for syntax errors or missing relationships and re-sync.
-
-5. **Token usage note**: `completion=0` in cognee-sync output is expected.
-   The token tracker only counts embedding prompt tokens; LLM completion
-   tokens are recorded separately by the Azure gateway. A corpus rebuild of
-   ~97 files costs roughly 180K–200K embedding tokens.
+`completion=0` in cognee-sync output is expected. The token tracker only counts embedding prompt tokens.
 
 ---
 
-#### Bulk corpus rebuild (from scratch)
+#### Updating the knowledge graph
 
-Use when the KG needs to be rebuilt from a clean state — after a KG wipe,
-a container migration, or any time incremental state is suspect.
+When the operator asks to update or rebuild the knowledge graph so it matches
+the latest changes, that request is a wipe followed by a rebuild. Do not run
+`bulk-rebuild.sh` by itself. That script re-adds the files and does not wipe
+the graph, so the old graph stays and a changed ontology does not attach.
+
+Tell the operator what you will do: wipe the current graph, then rebuild it
+from the current files. The graph that is there now will be replaced. Ask for
+the go-ahead and wait. A yes to that plan authorizes the wipe. Then wipe, then
+run the reload. The steps are in `skills/update-spec-graph/SKILL.md`.
 
 ```bash
 bash "${EPOSFORGE_HOME:?set EPOSFORGE_HOME}"/.eposforge/spec-graph/cognee/scripts/bulk-rebuild.sh
 ```
 
 The script collects all git-tracked `*.md` and `*.ttl` files, wipes the
-cognee-sync state DB, and runs `cognee-sync --added` on the full corpus.
+cognee-sync state DB, and runs `cognee-sync --added` on the full corpus. It
+is the second step, after the wipe.
 
 **Two-pass note:** a first cognify pass on 80+ docs may produce ~10 SQLite
 contention errors. Re-run the script — the second pass picks up missed docs.
 If the second pass also fails, restart `dkr-cgnee-api` first, then re-run.
+Do not wipe again for that second pass.
 
-**KG wipe — operator-only:** wiping `cognee_system` destroys all graph data
-and requires a full token-budget rebuild. Agents MUST NOT wipe the KG without
-explicit operator confirmation using the exact phrase **"I authorize KG wipe"**.
-Note: the Ladybug version-code error is unreliable as a wipe trigger — it has
-appeared on already-empty databases and does not by itself indicate corruption.
-The wipe procedure is in
+**A wipe the operator did not ask for** still needs the exact phrase
+**"I authorize KG wipe"**. A yes to the wipe-and-rebuild plan above is the
+authorization for that plan. The Ladybug version-code error is unreliable as
+a wipe trigger — it has appeared on already-empty databases and does not by
+itself indicate corruption. The wipe procedure is in
 `.eposforge/spec-graph/cognee/MAINTENANCE.md`.
 
 ---

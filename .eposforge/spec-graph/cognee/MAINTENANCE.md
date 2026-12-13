@@ -1,7 +1,10 @@
 # Cognee Maintenance Procedures
 
-Operator-only procedures. Agents MUST NOT run the wipe steps below without
-explicit operator confirmation using the exact phrase **"I authorize KG wipe"**.
+Operator-only procedures. When the operator asks to update or rebuild the
+knowledge graph, state the plan — wipe the current graph, then rebuild it
+from the current files — ask for the go-ahead, and treat a yes as
+authorization to run the wipe below and then `bulk-rebuild.sh`. Any other
+wipe still needs the exact phrase **"I authorize KG wipe"**.
 
 ---
 
@@ -52,6 +55,7 @@ still hit `malformed`, lower the batch size further.
 
 Use only when:
 
+- The operator said yes to a wipe-and-rebuild plan you stated for an update of the knowledge graph, **or**
 - The operator has explicitly authorized a wipe ("I authorize KG wipe"), **or**
 - A container migration requires a clean data directory
 
@@ -78,12 +82,15 @@ DATA_DIR=$COMPOSE_DIR/data/cognee_system
 cd "$COMPOSE_DIR"
 ./compose-with-secrets.sh stop dkr-cgnee-api
 
-# 2. Create a timestamped backup before touching anything
+# 2. Create a timestamped backup before touching anything.
+# The wipe below runs only after this backup succeeds.
 STAMP=$(date +%Y%m%d-%H%M%S)
 BACKUP=$COMPOSE_DIR/backups/cognee_system-pre-reset-$STAMP.tar.gz
 mkdir -p "$COMPOSE_DIR/backups"
-[ -d "$DATA_DIR" ] && tar -czf "$BACKUP" -C "$COMPOSE_DIR/data" cognee_system \
-  && echo "Backup: $BACKUP"
+if [ -d "$DATA_DIR" ]; then
+  tar -czf "$BACKUP" -C "$COMPOSE_DIR/data" cognee_system || exit 1
+  echo "Backup: $BACKUP"
+fi
 
 # 3. Wipe and recreate the directory
 sudo rm -rf "$DATA_DIR"

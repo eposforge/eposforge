@@ -1,6 +1,6 @@
 ---
 name: update-spec-graph
-description: Updates the Cognee Spec Graph (Component 6) knowledge graph. Use to sync the KG after doc changes (incremental), rebuild from scratch or after editing the ontology (full rebuild + KG wipe), or when recall is stale or entities are not ontology-anchored.
+description: Updates the Cognee Spec Graph (Component 6) knowledge graph. When the operator asks to update or rebuild the KG, say you will wipe the graph and rebuild it, ask for the go-ahead, and on a yes do both. Incremental sync is only for specific document changes with the ontology unchanged.
 ---
 
 Thin wrapper for the canonical repo-level skill.
