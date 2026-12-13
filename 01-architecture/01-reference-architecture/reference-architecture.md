@@ -70,16 +70,17 @@ unconstrained: once agents answer the operator and write for them, three
 slots apply. The [Operator Conversation] carries the operator's turns
 (typed or spoken) to agent sessions without choosing the harness itself
 or bending a vendor's auth terms, and sends every turn to
-[Interaction Capture]. The [Operator Surface] holds the durable pages
+[Interaction Capture]. The [Operator Surface] holds the durable operator screens
 agents make for the operator, behind a declared auth and network
 boundary, one instance per clearance level. A client that shows chat
-beside those pages is one product registered as two Adapters, not a
+beside those operator screens is one product registered as two Adapters, not a
 slot of its own. The [Operator Portfolio] is the record of the
 operator's efforts: the aim, importance, and priority of each, the
-named lead, the sitting the operator selected, the ceilings the
-operator set, and the rule for what a card face shows. A page that
-shows it is an [Operator Surface] page and follows that slot's
-clearance rule, so efforts that cannot share a page still share one
+named lead, the in-motion list the operator selected, the ceilings the
+operator set, and the rule for what a card face shows. The in-motion
+screen is the operator screen that shows the in-motion list. An operator screen that
+shows the record is an [Operator Surface] screen and follows that slot's
+clearance rule, so efforts that cannot share an operator screen still share one
 portfolio. A lead is a session the operator is in, a worker the
 [Orchestrator] dispatched, or a handoff to a worker elsewhere, and the
 card face is the same in each case.
@@ -134,9 +135,9 @@ agents.
 
 - [Operator Conversation] — carries operator turns (typed or spoken) to
   agent sessions and answers back.
-- [Operator Surface] — durable visual pages agents create and edit for
+- [Operator Surface] — durable operator screens agents create and edit for
   the operator.
-- [Operator Portfolio] — the record of efforts, ranks, the sitting, and
+- [Operator Portfolio] — the record of efforts, ranks, the in-motion list, and
   what a card face shows.
 
 **Cross-cutting controls** — components consulted by every other

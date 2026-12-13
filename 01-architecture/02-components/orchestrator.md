@@ -80,7 +80,7 @@ In addition to the universal fields in
   Source Control + CI under Agent Policy.
 - **Is not:** the runtime content-safety enforcement point. The Orchestrator calls [Content Safety], the runtime content-safety enforcement point, to inspect payloads.
 - **Is not:** the [Operator Portfolio]. The Orchestrator does not name
-  the lead, hold the rank, choose the sitting, or decide what reaches
+  the lead, hold the rank, choose the in-motion list, or decide what reaches
   the operator. It passes a date or a promise through unchanged, and
   passes a cumulative ceiling as remaining headroom or as the share
   allocated to that sub-task. It does not direct how a Dev Product

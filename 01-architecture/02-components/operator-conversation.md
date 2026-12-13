@@ -65,9 +65,9 @@ Any Adapter for this slot must:
   2026-12-06). It is still a `voice` modality under every rule above:
   its speech calls go through the Inference Layer at a declared privacy
   posture, and the turns it carries are captured.
-- **Hand long answers to a page.** When an answer will not read well
+- **Hand long answers to an operator screen.** When an answer will not read well
   aloud (a table, a diff, a long list), a voice turn may put the answer
-  on an [Operator Surface] page and speak only a pointer to it.
+  on an [Operator Surface] screen and speak only a pointer to it.
 - **When an [Operator Portfolio] Adapter is installed, hold turns that
   an effort starts.** A reply to a turn the operator just sent needs no
   portfolio and no extra software. A turn an effort initiates waits,
@@ -125,9 +125,9 @@ In addition to the universal fields in
 - **Is not:** the per-session context lens (`EF-034`), which shows what
   context a session assembled, on request. A conversation Adapter may
   open that lens; it does not own it.
-- **Is not:** the [Operator Surface]. Pages are durable and outlive the
+- **Is not:** the [Operator Surface]. Operator screens are durable and outlive the
   turn; a conversation is the turn. A product that offers chat beside
-  pages is one product registered as **two Adapters**, one per slot,
+  operator screens is one product registered as **two Adapters**, one per slot,
   keeping the one-slot-per-Adapter rule in the
   [Adapter Pattern](../00-adapter-pattern/adapter-pattern.md). The
   composed client is not a slot.
@@ -152,7 +152,7 @@ In addition to the universal fields in
 
 ## Open questions
 
-- Whether an operator's edit on an [Operator Surface] page that flows
+- Whether an operator's edit on an [Operator Surface] screen that flows
   back to a session is a conversation turn (and so carried and captured
   by this slot) or its own event kind. See the matching question in
   [operator-surface.md](operator-surface.md#open-questions).

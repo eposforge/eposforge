@@ -17,30 +17,31 @@ It is wider than a backlog item and wider than a Product: a backlog item
 or a Product hangs under an effort when one exists. Each effort has the
 outcome the operator named, the aim it serves, an importance and a
 priority the operator sets, a clearance level, a named lead, and
-membership in the sitting the operator selected. The sitting is the
-set of efforts in motion now.
+membership in the in-motion list the operator selected. The in-motion list is the
+set of efforts in motion now. The operator screen that shows it is the
+in-motion screen.
 
 The operator is allowed to see every thread, worker, and note. The
 operator's attention is limited. This contract says what the face of a
-card holds so the operator can tell whether each effort in the sitting
+card holds so the operator can tell whether each effort on the in-motion list
 is on the outcome they named, and can put their judgment where it
 changes that outcome, without rebuilding the effort from its threads.
 Everything else stays one step underneath, and stays openable.
 
-Pages that show this record are [Operator Surface] pages. Deleting a
-page leaves the record.
+Operator screens that show this record are [Operator Surface] screens. Deleting an
+operator screen leaves the record.
 
 ## Contract
 
 Any Adapter for this slot must:
 
-- **Persist the record independent of any page.** Efforts, ranks,
-  ceilings, the sitting, and when the operator last looked survive the
-  end of a session and the deletion of a page. The Adapter declares
+- **Persist the record independent of any operator screen.** Efforts, ranks,
+  ceilings, the in-motion list, and when the operator last looked survive the
+  end of a session and the deletion of an operator screen. The Adapter declares
   where the record is stored, so [Backup / Data Resilience] can cover
   it.
 - **Keep operator-owned fields operator-owned.** The outcome, the aim,
-  importance, priority, the lead, sitting membership, ceilings, and
+  importance, priority, the lead, in-motion list membership, ceilings, and
   clearance change only when the operator changes them, or when the
   operator accepts a proposal from a review. An agent, including the
   lead, cannot write these fields, and cannot lower an effort's
@@ -69,7 +70,7 @@ Any Adapter for this slot must:
   hook can produce is non-conformant. A counter is shown only when a
   record correlated to the effort exists in a slot named in
   `face_sources`. A counter with no such record is shown as absent, and
-  absence is conformant. The face of each effort in the sitting holds:
+  absence is conformant. The face of each effort on the in-motion list holds:
   - the standing sentence, against the outcome the operator named;
   - what changed since the operator last looked, or an explicit
     statement that nothing changed;
@@ -92,20 +93,20 @@ Any Adapter for this slot must:
   and a slip are judgments. Each one on the face cites a record the
   operator can open. A counter cites the audit or dispatch record it
   was read from.
-- **Order the sitting for one look.** A card with a decision waiting, or
+- **Order the in-motion list for one look.** On the in-motion screen, a card with a decision waiting, or
   a ceiling blown, is ordered ahead of a quiet card. Quiet cards stay
   readable. The Adapter declares `coming_cap`. A cap that forces the
-  sitting to be read as its threads is non-conformant.
+  in-motion list to be read as its threads is non-conformant.
 - **Record a clearance on every effort, and keep one portfolio.**
-  Efforts that cannot share a page still share this record. Each effort
-  carries the clearance level of its content. A page on an
+  Efforts that cannot share an operator screen still share this record. Each effort
+  carries the clearance level of its content. An operator screen on an
   [Operator Surface] instance shows only efforts that instance's
   clearance covers. A read by an agent returns only efforts that agent
   is cleared for. The operator's own read is bounded by the operator's
-  clearance. A page does not name the efforts it omitted.
+  clearance. An operator screen does not name the efforts it omitted.
 - **Show the portfolio as its own face, inside that clearance.** That
-  face is the aims the page may show, the efforts under each aim in
-  importance order, and a mark for the efforts in the sitting. An aim
+  face is the aims the operator screen may show, the efforts under each aim in
+  importance order, and a mark for the efforts on the in-motion list. An aim
   is omitted, and not named, when every effort under it is omitted.
   Its essential is the mismatch: an important effort with no card,
   or a card whose effort ranks low. Priority may move because a deadline
@@ -119,7 +120,7 @@ Any Adapter for this slot must:
   slot is where that condition is declared. [Agent Policy] still decides
   whether the step is allowed. The Adapter emits an
   [Audit & Observability] event when the condition becomes true, and
-  when the operator changes importance, the sitting, a ceiling, a lead,
+  when the operator changes importance, the in-motion list, a ceiling, a lead,
   or a clearance.
 
 ## Required Adapter metadata
@@ -128,7 +129,7 @@ In addition to the universal fields in
 [../00-adapter-pattern/adapter-pattern.md](../00-adapter-pattern/adapter-pattern.md):
 
 - `record_store` — where efforts, ranks, ceilings, clearance, and the
-  sitting are stored, and how a read is bounded by the clearance of the
+  in-motion list are stored, and how a read is bounded by the clearance of the
   caller.
 - `lead_kinds` — which of `operator-session`, `dispatched-worker`, and
   `handoff` this Adapter can record. All three are required for a
@@ -143,20 +144,21 @@ In addition to the universal fields in
 
 ## Boundaries
 
-- **Is:** the record of efforts, ranks, the sitting, ceilings, and the
+- **Is:** the record of efforts, ranks, the in-motion list, ceilings, and the
   rule for what a card face and the portfolio face show.
-- **Is not:** the [Operator Surface]. A page shows this record. It is
+- **Is not:** the [Operator Surface]. An operator screen shows this record. The
+  in-motion screen is the operator screen that shows the in-motion list. It is
   not where the record lives.
 - **Is not:** the [Orchestrator]. The Orchestrator decomposes an
   effort's work into sub-tasks and selects a Dev Product for each. It
-  does not name the lead, hold the rank, choose the sitting, or decide
+  does not name the lead, hold the rank, choose the in-motion list, or decide
   what reaches the operator, and it does not direct how a Dev Product
   staffs workers inside one sub-task.
 - **Is not:** [Agent Policy]. Agent Policy decides what an agent may do.
   This slot decides what the operator is shown, and when a turn may
   interrupt.
 - **Is not:** the [Backlog]. Work items may hang under an effort. Aims,
-  importance, the sitting, and the card face are not work items. A
+  importance, the in-motion list, and the card face are not work items. A
   review over the backlog may propose ranks for the efforts that come
   from it. The operator accepts or leaves the rank.
 - **Is not:** [Operator Conversation]. The conversation carries turns.
@@ -166,8 +168,9 @@ In addition to the universal fields in
 
 ## Reference implementations
 
-No adapter is installed. A page that shows this record is an
-[Operator Surface] page and is not an Adapter of this slot.
+No adapter is installed. An operator screen that shows this record is an
+[Operator Surface] screen and is not an Adapter of this slot. The in-motion
+screen is that screen when it shows the in-motion list.
 
 <!-- component-links (generated by check-component-links.py --write-defs) -->
 [Operator Surface]: ./operator-surface.md

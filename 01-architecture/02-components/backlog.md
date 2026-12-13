@@ -118,7 +118,7 @@ In addition to the universal fields in
   entries carry no effort, priority or dependency links and are not work
   items; an idea enters the backlog only by promotion to an ordinary item.
 - **Is not:** the [Operator Portfolio]. Work items may hang under an
-  effort. Aims, importance, the sitting, and the card face are not work
+  effort. Aims, importance, the in-motion list, and the card face are not work
   items. A review over this slot may propose ranks for the efforts that
   come from it. The operator accepts or leaves the rank.
 
