@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-24
+
+- SKILL.md shortened by nearly half: rules stated once, the worked example and
+  repeated steps removed. No intended change in behavior.
+- Two eval cases added (create the file after a yes; a note too vague for a
+  story), and `scripts/build-evals.py`, which turns `evals/evals.json` into a
+  suite `claude plugin eval` can run.
+- Tested: all 13 cases pass once each on the final text, and the vague-note case
+  3 of 3. An earlier draft without the vague-note and Area lines passed the
+  other 12 cases three times each, as the long version did.
+
 ## 2026-10-09
 
 - Initial skill. Generalized from an earlier single-domain draft: the Area

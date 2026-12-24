@@ -14,63 +14,46 @@ description: >-
   backlog item.
 ---
 
-The backlog's undecided sibling. The backlog holds decided work (active,
-slated, archived); the ideas register holds what might be worth deciding one
-day. An idea in the register carries no effort, no priority and no
-dependency links in the backlog sense, and nothing in it is a commitment.
+The backlog's undecided sibling: decided work goes in the backlog, ideas that
+might be worth deciding one day go here. Nothing in the register is a
+commitment. A sparse entry is fine.
 
-Capture stays low-friction: a sparse entry is fine and is refined later. What
-the register must not lose is the idea itself, where it came from, and its
-relationships to the other ideas and to the backlog.
-
-Designation (Standard 03, requirement 4): **skill**. Splitting a note into
-ideas, judging duplicates and proposing edges are judgment steps; there is no
-store verb to wrap.
-
-## Where the register lives
-
-- One file per repo: `.eposforge/ideas/ideas.md`, beside
-  `.eposforge/backlog/`.
-- IDs are `<PREFIX>-IDEA-NNN`, where `<PREFIX>` is the `prefix` value in that
-  repo's `.eposforge/backlog/config.toml`. Three digits, zero-padded,
-  sequential, never reused.
-- If the repo has no `.eposforge/backlog/config.toml`, ask the operator for a
-  prefix and offer to create only `.eposforge/ideas/ideas.md`. Do not
-  scaffold a backlog as a side effect.
+Designation (Standard 03, requirement 4): **skill**. Splitting notes, judging
+duplicates and proposing edges are judgment steps; there is no store verb to wrap.
 
 ## Rules
 
-- **Not a backlog.** No effort, no priority, no `Depends on:` / `Blocks:`.
-  Phase is labelled a guess.
-- **Status values only:** `idea` (default), `refining`, `promoted → <ID>`,
-  `rejected — <one-line reason>`. Rejected and promoted entries stay in the
-  file forever — they are what stops the same idea being rediscovered.
-- **Promotion bar.** An idea becomes a backlog item only when the repo's own
-  backlog rules allow it (for example, a live decision is blocked on it, or
-  there is measured, repeated pain). Ask; do not promote on your own
-  judgment.
-- **One entry per distinct idea** in a note.
-- **Duplicates refine, not repeat.** If a new idea overlaps an existing entry
-  (including a rejected one), refine the existing entry instead of adding a
-  new one.
-- **Privacy.** Entries describe product ideas only. No account numbers,
-  balances, names of private persons, or other private facts. Raw source
-  material stays in the repo's private area or scratchpad; the entry's
-  Source line points at it.
-- **Review cadence.** Review the register with the repo's slated-backlog
-  re-evaluate dates, or when a new batch of ideas arrives. No weekly review.
+- **Where.** One file per repo, `.eposforge/ideas/ideas.md`. IDs are
+  `<PREFIX>-IDEA-NNN`: `prefix` from `.eposforge/backlog/config.toml`, one above
+  the highest in the file, never reused. Use the repo the operator names, else
+  the current one, and say which before writing.
+- **Do not create the file without a yes.** If it is missing, say so, offer to
+  create it from the header below, and ask for the Area vocabulary (offer a
+  draft) and the document **Serves** points at. If there is no backlog config,
+  also ask for a prefix. Create only the ideas file, never a backlog.
+- **Duplicates refine; they do not repeat.** Check every entry, including
+  rejected and promoted ones, and the backlog files. If a note is substantially
+  an existing idea, update that entry (new Source line, merged notes, same ID)
+  even when the note adds a variation. If that entry was rejected, show the
+  reason and ask whether anything has changed before reopening it.
+- **One entry per distinct idea.** If part of a note is already decided work,
+  say so instead of filing it.
+- **Fill only what the note supports;** the rest is `TBD`. Do not invent
+  requirements. No effort, priority, `Depends on:` or `Blocks:`.
+  Area is never `TBD`: pick the closest value from the header's vocabulary.
+  If a note is too vague for a story, still file it: keep the raw note in Notes
+  and mark the Story as needing refinement.
+- **Privacy.** Product ideas only: no account numbers, balances, names of
+  private persons or other private facts. Point the Source line at raw material.
+- **Entries are never deleted.** Rejected and promoted ones stop the same idea
+  being rediscovered.
+- **Report** what was written or refined, the edges added, and anything not filed.
 
 ## Edges
 
-Each entry has an **Edges** field: one typed edge per line, so agents can read
-the register as a graph.
-
-Format: `- <type>: <TARGET-ID> — <short reason>`. The reason is optional but
-expected for `conflicts-with` and `alternative-to`. A target is an IDEA ID in
-the same file, a backlog ID in the same repo (`<PREFIX>-NNN`), or a
-cross-repo ID written `<repo>:<ID>`. Write `- none yet` when there are none.
-
-Closed vocabulary — use no other types:
+One per line, `- <type>: <TARGET-ID> — <short reason>`; the reason is expected
+for `conflicts-with` and `alternative-to`. Targets are an ID in this file, a
+backlog ID in this repo, or `<repo>:<ID>`. Use only these types:
 
 | Type | Direction | Meaning |
 |---|---|---|
@@ -83,17 +66,13 @@ Closed vocabulary — use no other types:
 | `supersedes` | directed | This idea replaces the target (the target is usually then rejected). |
 | `promoted-to` | directed | Written on promotion, pointing at the backlog item. |
 
-- **Symmetric edges are written on both nodes.** When you add
-  `overlaps: X` to entry A, add `overlaps: A` to entry X in the same edit.
-  An edge toward a backlog item is written on the idea only — backlog items
-  are never edited to point back at ideas.
-- **Directed edges are written on the source node only.** Never write an
-  inverse (`required-by`, `has-part`, `superseded-by`); agents derive
-  inverses when analyzing.
-- **No dangling edges.** Every target must exist: an IDEA ID in this file, a
-  backlog ID in this repo's backlog files (active, slated or archive index),
-  or an ID in a named repo you can read. Check this whenever you add or edit
-  an entry.
+- Symmetric edges go on both entries in the same edit. Directed edges go on the
+  source only; never write an inverse. Never edit a backlog item to point back.
+- Every target must exist. If one does not, report it instead of writing it. If
+  it is in a repo you cannot read, call it unverified.
+- Propose edges and write the ones the operator accepts, or all of them if they
+  asked not to be consulted.
+- Changing an entry later means rechecking its edges.
 
 ## Entry template
 
@@ -134,8 +113,8 @@ idea | refining | promoted → <BACKLOG-ID> | rejected — <one-line reason>
 - overlaps: <PREFIX>-011
 ```
 
-Keep the field order. Omit nothing; a field with no content yet gets `TBD`
-(or `- none yet` for Edges).
+Keep the field order and omit nothing; an empty field gets `TBD` (never Area),
+or `- none yet` for Edges.
 
 **Format rules — the file is machine-read.** Graph viewers that read
 EposForge file backlogs can read this file too, so keep it strictly
@@ -184,156 +163,28 @@ Entries follow, newest at the end.
 ---
 ```
 
-## Workflow — capture
+## Promote
 
-1. **Locate the repo.** Use the repo the operator names, else the current
-   working repo (`git rev-parse --show-toplevel`). Say which repo you are
-   writing to before you write.
-2. **Locate the ideas file** at `.eposforge/ideas/ideas.md`.
-   - Missing: say so and offer to create it with the header above. Ask the
-     operator for the Area vocabulary (offer a short draft drawn from the
-     repo's intent or vision doc, but let them decide) and for the path that
-     **Serves** points at. Do not create it without a yes.
-   - Present: read the header for the Area vocabulary and Serves target.
-3. **Read the prefix** from `.eposforge/backlog/config.toml` (`prefix = "..."`).
-   If there is no config, ask for a prefix (see above).
-4. **Split the note.** One entry per distinct idea. If a note mixes an idea
-   with already-decided work, say which part looks like backlog material
-   rather than filing it as an idea.
-5. **Duplicate and edge check.** For each idea, scan every existing entry —
-   including `rejected` and `promoted` ones — and the repo's backlog files.
-   - Substantially the same as an existing entry: **refine that entry**
-     instead of adding one. Add a Source line, merge notes and open
-     questions, keep its ID. If the existing entry is rejected, show the
-     operator the rejection reason and ask whether anything has changed
-     before reopening it.
-   - Related but distinct: propose typed edges from the closed vocabulary,
-     with a one-line reason for each. Show the proposals; write only the
-     ones the operator accepts (or all of them, if the operator asked you
-     not to check in).
-   - Already covered by a backlog item: propose `overlaps: <PREFIX>-NNN` and
-     tell the operator the idea may already be decided work.
-6. **Assign the next ID.** Highest `<PREFIX>-IDEA-NNN` in the file plus one.
-   Entries are never deleted, so this never reuses an ID; if the file looks
-   edited by hand and numbers are missing, still go above the highest.
-7. **Fill only what the input supports.** Story, Area (from the header's
-   vocabulary only), Phase (a guess), Status `idea`, Source. Leave
-   Acceptance criteria and Open questions sparse or `TBD`. Do not invent
-   requirements. If the note is too vague for a coherent story, still write
-   the entry, put the raw note (minus anything private) in Notes / context
-   and mark the Story as needing refinement.
-8. **Append** the entry at the end of the file. In the same edit, back-fill
-   every accepted symmetric edge on the other node.
-9. **Check edges.** Every edge you wrote or touched resolves to an ID that
-   exists, and every symmetric edge appears on both nodes. Report any
-   dangling target instead of writing it; if the target is in another repo
-   you cannot read, say the edge is unverified.
-10. **Report** the IDs written or refined, the edges added (and back-filled),
-    and anything you chose not to file.
+1. The bar: a live decision is blocked on it, or there is measured, repeated
+   pain. If the operator gave neither, ask before promoting.
+2. Write an ordinary backlog item in that repo's format, citing the idea ID. On
+   the file-based backlog, use
+   `"${EPOSFORGE_HOME:?set EPOSFORGE_HOME}"/.eposforge/backlog/file-based-backlog/scripts/new-issue.sh`,
+   then run the repo's backlog lint.
+3. On the idea, set **Status** to `promoted → <BACKLOG-ID>` **and** add the edge
+   `- promoted-to: <BACKLOG-ID>`.
 
-## Workflow — promote
+## Reject
 
-1. Confirm the promotion bar with the operator: what decision is blocked, or
-   what repeated pain was measured. If neither, say so and stop unless they
-   still want it promoted.
-2. Write an **ordinary backlog item** in that repo's backlog format. For a
-   repo on the file-based backlog adapter, use its `new-issue.sh` through the
-   framework home (`"${EPOSFORGE_HOME:?set EPOSFORGE_HOME}"/.eposforge/backlog/file-based-backlog/scripts/new-issue.sh`)
-   and fill the item to that repo's schema; carry the Story, Acceptance
-   criteria and Notes across, and cite the idea ID in the item's notes. Run
-   that repo's backlog lint afterwards.
-3. On the idea entry, set **Status** to `promoted → <BACKLOG-ID>` and add the
-   edge `- promoted-to: <BACKLOG-ID>`. Leave the entry in place.
-4. Check the idea's other edges still resolve, and report the new backlog ID.
+Needs a one-line reason; ask if none was given. Set **Status** to
+`rejected — <reason>` and leave the entry and its edges. If another idea
+replaces it, add `supersedes: <this ID>` there.
 
-## Workflow — reject
+## Analyze
 
-1. Ask for (or confirm) a one-line reason. A rejection without a reason is
-   not recorded.
-2. Set **Status** to `rejected — <reason>`. Leave the entry and its edges in
-   place — they explain the rejection later.
-3. If another idea replaces it, add `supersedes: <this ID>` on the replacing
-   entry (directed: source only).
-
-## Editing an entry
-
-When refining, renaming or re-linking an entry: keep its ID, re-run the edge
-check (step 9 above), keep symmetric edges on both nodes, and fix any edge
-that pointed at an ID that no longer resolves (for example a backlog item
-that was renumbered or superseded) — say what you changed.
-
-## Analyzing the register
-
-Read the Edges fields as a directed graph whose nodes are ideas and backlog
-items. Derive inverses yourself; they are never written.
-
-- **Clusters.** Follow `part-of` (toward the larger idea) and `overlaps`. A
-  connected group is one theme; several `overlaps` inside it are merge
-  candidates to put to the operator.
-- **Prerequisite chains.** Follow `depends-on` to its roots. An idea whose
-  prerequisites are all promoted or already built is closer to ready; an idea
-  that many others depend on is a likely next promotion.
-- **Conflicts to resolve.** Every `conflicts-with` and `alternative-to` pair
-  is an open choice. List them with their reasons; do not resolve them
-  yourself.
-- **What a backlog item would serve.** For a backlog ID, collect the ideas
-  with `overlaps: <ID>`, `depends-on: <ID>` or `enables` chains reaching it —
-  that is the undecided value the item would unlock.
-- **Hygiene.** Report dangling targets, symmetric edges present on only one
-  node, edge types outside the closed vocabulary, and written inverses.
-
-Report findings; change entries only when the operator asks.
-
-## Example
-
-The repo is a reading-list app with backlog prefix `APP`. Its ideas file
-already holds `APP-IDEA-002: Import highlights from e-reader exports`. Its
-Area vocabulary is `capture | organize | share | other`.
-
-**Input:** "Napkin note — when I finish a book I'd like the app to pull my
-highlights in automatically and show me the three I marked most, so I
-actually revisit them."
-
-The highlight import overlaps `APP-IDEA-002`, so that part refines the
-existing entry (new Source line, merged note). The "show the top three to
-revisit" part is a distinct idea that needs the import first. One new entry:
-
-```markdown
-## APP-IDEA-007: Resurface top highlights after finishing
-
-**Story**
-As a reader, I want the app to show my most-marked highlights when I finish a
-book so that I actually revisit them.
-
-**Area**
-organize (capture)
-
-**Phase** (a guess, not a priority)
-next
-
-**Status**
-idea
-
-**Source**
-napkin note in chat, <YYYY-MM-DD>
-
-**Serves**
-"Turn reading into something I remember" (intent doc, goal 2)
-
-**Acceptance criteria** (optional until clearer)
-- [ ] TBD
-
-**Notes / context**
-"Most marked" is undefined — could mean most-revisited or explicitly starred.
-
-**Open questions**
-- What counts as most marked?
-- In-app prompt, or a later reminder?
-
-**Edges**
-- depends-on: APP-IDEA-002 — needs imported highlights to rank
-```
-
-`depends-on` is directed, so nothing is written on `APP-IDEA-002` for it. Had
-the operator accepted `overlaps: APP-IDEA-002` instead, the same edit would
-also add `- overlaps: APP-IDEA-007` to `APP-IDEA-002`.
+Read the edges as a graph. Report clusters (`part-of`, `overlaps`), prerequisite
+chains, open `conflicts-with` and `alternative-to` choices without resolving
+them, what a backlog item would unlock, and hygiene faults: missing targets,
+one-sided symmetric edges, unknown types, written inverses. Change nothing
+unless asked. Review with the slated backlog's re-evaluate dates or when a batch
+of ideas arrives.

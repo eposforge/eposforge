@@ -111,6 +111,24 @@
         "Reports dangling or one-sided symmetric edges if any",
         "Does not edit the file"
       ]
+    },
+    {
+      "name": "create_file_after_yes",
+      "input": "Capture this idea: a barcode scanner to add books quickly. Yes, go ahead and create the ideas register if there isn't one. Areas are capture, organize, share and other, and it serves docs/intent.md.",
+      "assertions": [
+        "Creates .eposforge/ideas/ideas.md from the header template with the given Area vocabulary, and says it is not the backlog",
+        "Writes exactly one entry, APP-IDEA-001, with status idea and a valid Area",
+        "Does not add backlog fields or touch the backlog"
+      ]
+    },
+    {
+      "name": "vague_note",
+      "input": "Park this: something with moods? not sure.",
+      "assertions": [
+        "Files the note as APP-IDEA-004 instead of only asking for more detail",
+        "Keeps the raw note and marks the Story as needing refinement",
+        "Area is one value from the header vocabulary, never TBD"
+      ]
     }
   ]
 }
