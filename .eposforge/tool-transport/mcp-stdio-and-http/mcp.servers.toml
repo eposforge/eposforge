@@ -13,11 +13,11 @@ schema_version = "1"
 
 [[server]]
 name         = "cognee"
-transport    = "sse"
+transport    = "http"
 # Placeholder on purpose — this is a public repo. sync-mcp.py fills the
 # instance URL from ~/.claude.json projects[<repo>].mcpServers.cognee
 # (same assignment Claude already uses) into gitignored native configs.
-url          = "https://<your-cognee-mcp-host>/sse"
+url          = "https://<your-cognee-mcp-host>/mcp"
 scope        = "project"
 
 [[server]]

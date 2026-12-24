@@ -42,7 +42,7 @@ a second, divergent KG.
 
 **Where to query:**
 - From Claude Code: the cognee MCP tools (`mcp__cognee__recall` etc.) — they
-  hit the MCP container at `https://cognee-mcp.grace.lan/sse`, which proxies
+  hit the MCP container at `https://cognee-mcp.grace.lan/mcp`, which proxies
   to the API.
 - From scripts / HTTP: `https://cognee-api.grace.lan/api/v1/*` directly.
 
