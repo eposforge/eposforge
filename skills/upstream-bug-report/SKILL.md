@@ -24,6 +24,20 @@ library or service (not in EposForge itself) that:
 Do not file upstream unless you have verified the defect in source. A log
 observation alone is not enough.
 
+## Public-report safeguards
+
+Before sharing an issue or comment outside the organization, scrub the title,
+body, code, logs, attachments, and links. Replace internal hostnames, service
+and repository names, private URLs, backlog identifiers, usernames, and
+local paths with generic descriptions. Never include secrets, tokens, or
+credential file paths or contents. Do not send sensitive material to an
+external service for drafting or scrubbing.
+
+Show the operator the scrubbed draft and wait for explicit approval before
+creating a public issue or posting a public comment. Without approval, stop
+before the public write. Apply these safeguards to every tracker, including
+the non-GitHub options below.
+
 ## Prerequisites
 
 - `gh` CLI authenticated to GitHub (`gh auth status`)
@@ -73,7 +87,8 @@ outcome is. Name the component and the trigger.>
 ## Symptom
 
 <What the operator actually observes: log lines, wrong output, empty results,
-`false` flags. Paste real log fragments when possible.>
+`false` flags. Include useful log fragments only after scrubbing them under
+the public-report safeguards above.>
 
 ## Fix options
 
