@@ -67,7 +67,8 @@ The bias is toward caution over speed; for trivial edits, use judgment.
    search for something that already does it (this repo, existing MCP servers,
    open source), then compare two or three approaches that differ in kind,
    including adopting what exists. Recommend one; record the others and why
-   they lost in the plan or decision record. Not for bug fixes, routine edits,
+   they lost, and what was searched even if nothing was found, in the plan or
+   decision record. Not for bug fixes, routine edits,
    or choices already settled.
 
 ---
@@ -267,14 +268,17 @@ Operational conventions retained here:
 The steps live in `skills/update-spec-graph/SKILL.md`. Load it first. The rules
 that stop the wrong path:
 
-- **Asked to update or rebuild the graph, or the ontology changed:** wipe, then
-  rebuild. Say that is the plan, ask for the go-ahead, and wait; a yes
-  authorizes the wipe. Never run `bulk-rebuild.sh` or an incremental sync on the
-  existing graph instead: old nodes stay and a changed ontology does not attach.
+- **Asked to update or rebuild the graph, or the ontology changed:** the graph
+  must be wiped, then rebuilt. Never run `bulk-rebuild.sh` or an incremental
+  sync on the existing graph instead: old nodes stay and a changed ontology
+  does not attach.
+- **Authority to wipe is separate from needing one.** If the operator asked to
+  update or rebuild the graph, say you will wipe and rebuild, and wait; a yes
+  authorizes it. If they did not ask, including when an ontology edit is what
+  makes the wipe necessary, it needs the exact phrase
+  **"I authorize KG wipe"**. A Ladybug version-code error is not a reason to wipe.
 - **Only documents changed and `00-vision/01-ontology.ttl` did not:** incremental
   sync. Never pass the ontology file to `--added` or `--modified`.
-- **A wipe the operator did not ask for** needs the exact phrase
-  **"I authorize KG wipe"**. A Ladybug version-code error is not a reason to wipe.
 - `completion=0` in `cognee-sync` output is expected; it counts only embedding
   prompt tokens.
 - GraphRAG is a legacy fallback, not the active adapter. Its commands are in
