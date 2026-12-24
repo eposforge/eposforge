@@ -63,6 +63,12 @@ The bias is toward caution over speed; for trivial edits, use judgment.
    names from instruction files into chat unless the operator used them
    first. IDs belong in files, commits, and review records — not as the
    conversation vocabulary.
+7. **Options before building.** Before designing or building a new capability,
+   search for something that already does it (this repo, existing MCP servers,
+   open source), then compare two or three approaches that differ in kind,
+   including adopting what exists. Recommend one; record the others and why
+   they lost in the plan or decision record. Not for bug fixes, routine edits,
+   or choices already settled.
 
 ---
 
@@ -103,29 +109,18 @@ cross-repo host-stack coordination, and the migration design source
 
 ## Standards
 
-| Term | Meaning |
-|---|---|
-| **Component** | An architectural slot (e.g. Spec Graph, Orchestrator, Dev Product). Components are defined in `01-architecture/02-components/`; the canonical roster is the [Component Catalog](01-architecture/02-components/README.md). |
-| **Adapter** | A concrete implementation plugged into a component slot. Self-declares `capabilities`, `privacy_posture`, `cost_hint`, `invocation_surface`. |
-| **Migration** | A named, in-flight transition between two coexisting architectural shapes (legacy and target) within an instance, with a stated completion commitment. Defined in `00-vision/01-ontology.ttl`; used by `02-roadmap/adoption-strategy.md`. |
-| **FULFILLS_SLOT** | Relationship: an Adapter fulfills a component slot. |
-| **DEPENDS_ON** | Relationship: one entity depends on another. |
-| **MATURES_TO** | Relationship: an entity reaches maturity at a phase. |
-| **GOVERNED_BY** | Relationship: an entity is governed by a policy or principle. |
-| **IMPLEMENTS** | Relationship: an entity is an implementation of another. |
-| **LEGACY_SHAPE_OF** | Relationship: an entity is on the legacy side of a Migration. |
-| **TARGET_SHAPE_OF** | Relationship: an entity is on the target side of a Migration. |
-| **Phase 0–4** | Platform Factory maturity ladder (Foundation → Full Autonomy). |
-| **Phase A–F** | Product Factory maturity ladder (Registry → Level 5 gate). |
-| **Product** | Operator-authored application/capability (Product Factory). **Unit of Living Spec attachment** — one Product, one current Living Spec (even if multi-repo). |
-| **Deliverable** | Shippable **output** (release, deployable unit) that fulfills a Product — not the Spec attachment unit; not “each git repo.” |
-| **Living Spec** | Current HEAD of intent for a **Product** (or platform capability at the same grain). Not Spec Kit episodes; not one Spec per module repo of the same product. Continuously refined; paired-change with fulfillment code. |
-| **Paired-change enforcement** | Fail-closed CI (Standard 11): product code change requires Spec path change or finite audited exemption; Spec-derived tests required. Ceremony may be light; Spec fidelity is not optional. |
-| **Code-surface encapsulation** | Standard 12: conversational-first; promote to code/UI when earned; keep implementation in declared code roots or code-focused repos so code-structure graphs (e.g. codebase-memory-mcp) stay scoped. |
-| **Spec Graph** | The queryable projection of Living Specs. Prefer **Scope Spec Graph** vs **Factory Spec Graph**. See `01-architecture/02-components/spec-graph.md`. |
-| **Working Memory** | Shared semantic replacement for each Dev Product's native memory. Not Spec Graph. See `01-architecture/02-components/working-memory.md`. |
-| **Scope Spec Graph** | Projection of Living Specs in one ownership scope (pattern, adopter platform, IAC, product scope). |
-| **Factory Spec Graph** | Logical factory-wide Spec Graph: all Scope Spec Graphs + ontology mappings + orchestration. |
+Terms such as Component, Adapter, Product, Deliverable, Living Spec, Migration,
+the Phase ladders and the relationship names are defined in
+`00-vision/01-ontology.ttl`. Look a term up there before using it in a document.
+Three are easy to get wrong:
+
+- **Living Spec** attaches to a **Product**, one current spec per product, even
+  when the product spans several repos. It does not attach to a repo or a
+  **Deliverable** (a shippable output).
+- **Spec Graph** is the queryable projection of Living Specs. **Working Memory**
+  is the shared replacement for each tool's native memory. They are not the same.
+- **Component** is an architectural slot; **Adapter** is what fills it. The
+  roster is the [Component Catalog](01-architecture/02-components/README.md).
 
 - Ontology + Taxonomy: `00-vision/01-ontology.ttl` is the source combining the domain ontology (dark factory pattern in OWL) and knowledge taxonomy (SKOS + ef:kind for the canonical tree). Editorial workflow is governed by the maintain-ontology skill (and evolving 04-standards policy).
 - MCP-first and canonical source policy: `04-standards/05-canonical-doc-sources/` and `04-standards/04-mcp/`
@@ -164,30 +159,11 @@ are not in that list do not require an `.eposforge/SPEC.md` update.
 
 ## Agent Workflows
 
-### `/modifyef` — Reconcile and apply design changes
-Use this workflow when the user provides a description of additions, deletions, or edits to the EposForge architecture.
-
-1.  **Research & Reconcile:**
-  *   Query `cognee` to identify current components, adapters, and relationships affected by the requested change.
-  *   Compare the requested state with the existing design to identify contradictions or missing dependencies.
-2.  **Clarify:**
-  *   Prompt the user for clarification if the intent is ambiguous (e.g., if a new entity should be a `component` or an `adapter`, or which `phase` it matures to).
-3.  **Implement (Graph-Influence Checklist):**
-  *   **Reserved Taxonomic Kinds + Domain Terms:** Use the node kinds from the knowledge taxonomy (`pillar`, `group`, `component`, `concept`, `guidance`, `tenet`) exactly when tagging in prose or docs. Use domain ontology terms (`component`, `adapter`, `phase`, etc.) for the pattern itself. The distinction and canonical list live in `00-vision/01-ontology.ttl` (see maintain-ontology skill and owl-turtle-primer for SKOS/OWL guidance). Definitions are in the TTL.
-  *   **Relationship Keywords:** Use these exact keywords so Cognee's ontology-grounded extraction maps edges correctly:
-    *   `FULFILLS_SLOT`: "fulfills", "fills slot", "candidate adapter".
-    *   `DEPENDS_ON`: "depends on", "dependency", "requires".
-    *   `MATURES_TO`: "matures", "operational at phase", "graduation".
-    *   `GOVERNED_BY`: "governed", "enforced by", "policy".
-    *   `IMPLEMENTS`: "implements", "implementation of".
-    *   `KIND`: node kind discriminator (pillar|group|component|concept|guidance|tenet).
-    *   `LIFECYCLE_STATUS`: lifecycle state of a Concept/Guidance/Tenet (proposed|adopted|retired).
-  *   **Living Spec Contract:** If creating or updating a spec (e.g., `.eposforge/SPEC.md` or `01-architecture/02-components/*.md`), ensure it contains: Purpose, Observable Behavior, Inputs/Outputs, Dependencies, Non-functional Bounds (Metadata Table), and Versioning Policy.
-  *   **Metadata Tables:** Ensure every Adapter and Component doc includes a machine-readable metadata table per the [Adapter Pattern](01-architecture/00-adapter-pattern/adapter-pattern.md).
-4.  **Validate & Rebuild:**
-  *   Once files are updated, offer to perform the required steps to rebuild the Spec Graph. If the ontology changed, or the operator asked to update the knowledge graph, use the wipe-then-rebuild plan under "Updating the knowledge graph" below. Do not run the reload on the existing graph.
-      - Cognee, documents only, ontology unchanged: from `"${EPOSFORGE_HOME:?set EPOSFORGE_HOME}"/.eposforge/spec-graph/cognee/sync`, run `epos-secrets uv run cognee-sync --modified <changed-files>` (see sync/README.md for setup; use `--added` for new files, `--deleted` for removed files)
-      - GraphRAG (fallback): `bash "${EPOSFORGE_HOME:?set EPOSFORGE_HOME}"/.eposforge/spec-graph/graphrag/scripts/rebuild.sh`
+**`/modifyef`** — when the operator describes additions, deletions or edits to
+the EposForge architecture, follow
+[docs/runbooks/modify-architecture.md](docs/runbooks/modify-architecture.md):
+reconcile with the graph, clarify, implement with the exact ontology keywords,
+then offer the graph update.
 
 ---
 
@@ -232,9 +208,6 @@ Operational conventions retained here:
   canonical location. Create-side contract (including when the artifact
   must be a Tool Transport tool instead of a skill):
   `04-standards/03-agent-skills/agent-skills.md`.
-- Syncing to the Spec Graph (Cognee, default) is only for documents, and only when the ontology file is unchanged. Do not pass `00-vision/01-ontology.ttl` to `--added` or `--modified`. Run `bash "${EPOSFORGE_HOME:?set EPOSFORGE_HOME}/.eposforge/spec-graph/cognee/scripts/sync-incremental.sh" <base-commit>`. If the ontology changed, or the operator asked to update the knowledge graph, use "Updating the knowledge graph" below. Do not run the reload on the existing graph.
-- Rebuilding the Spec Graph (GraphRAG, fallback): `python "${EPOSFORGE_HOME:?set EPOSFORGE_HOME}"/.eposforge/secrets-key-management/bin/epos-secrets -- bash "${EPOSFORGE_HOME:?set EPOSFORGE_HOME}"/.eposforge/spec-graph/graphrag/scripts/rebuild.sh`
-  (secrets are declared in [.eposforge/secrets-key-management/sops-age/secrets.toml](.eposforge/secrets-key-management/sops-age/secrets.toml)).
 - **Technical findings go in the repo, not personal memory.** When you discover
   vendor bugs, version-specific behavior, API quirks, or diagnostic recipes for
   a system this repo integrates with (Cognee, Anthropic SDK, Kuzu, etc.),
@@ -289,53 +262,20 @@ Operational conventions retained here:
 
 ---
 
-adapter: cognee-sync
-status: active
+## Updating the knowledge graph
 
-### Updated Instructions for Regenerating Graph DB
+The steps live in `skills/update-spec-graph/SKILL.md`. Load it first. The rules
+that stop the wrong path:
 
-The steps live in `skills/update-spec-graph/SKILL.md`. The split, so these instructions cannot be followed into the wrong path:
-
-- Documents only, and `00-vision/01-ontology.ttl` is unchanged: incremental sync. Do not pass that file to `--added` or `--modified`. Run `bash "${EPOSFORGE_HOME:?set EPOSFORGE_HOME}/.eposforge/spec-graph/cognee/scripts/sync-incremental.sh" <base-commit>`.
-- The ontology changed, or the operator asked to update or rebuild the knowledge graph: wipe the current graph, then rebuild. Do not run an incremental sync, and do not run `bulk-rebuild.sh` on the graph that is already there. Follow "Updating the knowledge graph" below.
-
-`completion=0` in cognee-sync output is expected. The token tracker only counts embedding prompt tokens.
-
----
-
-#### Updating the knowledge graph
-
-When the operator asks to update or rebuild the knowledge graph so it matches
-the latest changes, that request is a wipe followed by a rebuild. Do not run
-`bulk-rebuild.sh` by itself. That script re-adds the files and does not wipe
-the graph, so the old graph stays and a changed ontology does not attach.
-
-Tell the operator what you will do: wipe the current graph, then rebuild it
-from the current files. The graph that is there now will be replaced. Ask for
-the go-ahead and wait. A yes to that plan authorizes the wipe. Then wipe, then
-run the reload. The steps are in `skills/update-spec-graph/SKILL.md`.
-
-```bash
-bash "${EPOSFORGE_HOME:?set EPOSFORGE_HOME}"/.eposforge/spec-graph/cognee/scripts/bulk-rebuild.sh
-```
-
-The script collects all git-tracked `*.md` and `*.ttl` files, wipes the
-cognee-sync state DB, and runs `cognee-sync --added` on the full corpus. It
-is the second step, after the wipe.
-
-**Two-pass note:** a first cognify pass on 80+ docs may produce ~10 SQLite
-contention errors. Re-run the script — the second pass picks up missed docs.
-If the second pass also fails, restart `dkr-cgnee-api` first, then re-run.
-Do not wipe again for that second pass.
-
-**A wipe the operator did not ask for** still needs the exact phrase
-**"I authorize KG wipe"**. A yes to the wipe-and-rebuild plan above is the
-authorization for that plan. The Ladybug version-code error is unreliable as
-a wipe trigger — it has appeared on already-empty databases and does not by
-itself indicate corruption. The wipe procedure is in
-`.eposforge/spec-graph/cognee/MAINTENANCE.md`.
-
----
-
-#### Note on `graphrag`
-- `graphrag` is a legacy fallback adapter for regenerating the Spec Graph. It is no longer the active implementation and should only be used for historical reference or specific fallback scenarios.
+- **Asked to update or rebuild the graph, or the ontology changed:** wipe, then
+  rebuild. Say that is the plan, ask for the go-ahead, and wait; a yes
+  authorizes the wipe. Never run `bulk-rebuild.sh` or an incremental sync on the
+  existing graph instead: old nodes stay and a changed ontology does not attach.
+- **Only documents changed and `00-vision/01-ontology.ttl` did not:** incremental
+  sync. Never pass the ontology file to `--added` or `--modified`.
+- **A wipe the operator did not ask for** needs the exact phrase
+  **"I authorize KG wipe"**. A Ladybug version-code error is not a reason to wipe.
+- `completion=0` in `cognee-sync` output is expected; it counts only embedding
+  prompt tokens.
+- GraphRAG is a legacy fallback, not the active adapter. Its commands are in
+  `docs/runbooks/modify-architecture.md`.

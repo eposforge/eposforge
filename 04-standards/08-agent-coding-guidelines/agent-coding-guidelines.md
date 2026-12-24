@@ -12,6 +12,8 @@ source_of_truth: yes
 - adopted: 2026-06-12
 - revised: 2026-08-20 (operator-facing language: chat in ordinary English;
   backlog IDs belong in files and records, not as conversation vocabulary)
+- revised: 2026-12-24 (options before building: search for existing work and
+  compare approaches before choosing, rather than recording alternatives after)
 - supersedes: none
 - declined-options: per-tool installation (Claude Code plugin or per-project
   `CLAUDE.md` copies) — declined because tool-specific instruction files in
@@ -66,7 +68,19 @@ coding pitfalls and the MIT-licensed distillation at
    belong in files, commits, and review records — not as the conversation
    vocabulary. This rule governs chat. It does not forbid IDs in files,
    commit messages, or review records.
-7. `AGENTS.md` MUST carry a condensed statement of principles 1–6 so they
+7. **Options before building.** Before designing or building a new capability
+   (a tool, service, library, data store, or a program of any size), agents
+   MUST search for something that already does it: the repository's own
+   skills and programs, existing MCP servers
+   ([mcp](../04-mcp/README.md) requirement 1), then open source. Agents MUST
+   then compare two or three approaches that differ in kind, not in detail,
+   one of which is adopting what exists, and recommend one. The plan or
+   decision record MUST name the approaches not taken and why. This happens
+   before the choice; alternatives written up afterwards do not satisfy it.
+   When the search finds nothing, the record says what was searched. Bug
+   fixes, routine edits, and choices an adopted standard or decision record
+   already settles are exempt.
+8. `AGENTS.md` MUST carry a condensed statement of principles 1–7 so they
    are in loaded context every session; this file remains the source of
    truth.
 
@@ -79,7 +93,10 @@ obvious one-liners), proportional judgment applies.
   `rg "Agent coding guidelines" AGENTS.md`
 - Verify operator-facing language is in loaded context:
   `rg "ordinary English" AGENTS.md`
-- Review signal in pull requests: diffs contain only requested changes;
+- Verify options-before-building is in loaded context:
+  `rg "Options before building" AGENTS.md`
+- Review signal in pull requests: a new capability arrives with its search
+  and the approaches not taken; diffs contain only requested changes;
   clarifying questions appear before implementation, not after mistakes;
   no drive-by refactoring or "improvements"; chat replies in the PR
   discussion use ordinary English rather than leading with backlog IDs.
