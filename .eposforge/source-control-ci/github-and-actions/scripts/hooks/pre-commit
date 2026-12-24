@@ -13,9 +13,10 @@ LAYOUT_CHECK="${SCRIPTS_DIR}/check-installed-scripts-layout.sh"
 VEHICLE_CLASS="${SCRIPTS_DIR}/check-vehicle-class.sh"
 PROCEDURE_SKILLS="${SCRIPTS_DIR}/check-procedure-skills.sh"
 OPERATING_INFERENCE="${SCRIPTS_DIR}/check-operating-inference.sh"
+INSTRUCTION_SIZE="${SCRIPTS_DIR}/check-instruction-size.sh"
 
 status=0
-for script in "$SENSITIVE_LITERALS" "$LAYOUT_CHECK" "$VEHICLE_CLASS" "$PROCEDURE_SKILLS" "$OPERATING_INFERENCE"; do
+for script in "$SENSITIVE_LITERALS" "$LAYOUT_CHECK" "$VEHICLE_CLASS" "$PROCEDURE_SKILLS" "$OPERATING_INFERENCE" "$INSTRUCTION_SIZE"; do
   if [[ ! -x "$script" ]]; then
     echo "ERROR: checker script is missing or not executable: $script" >&2
     status=1
@@ -29,5 +30,6 @@ done
 "$VEHICLE_CLASS" --staged        || status=$?
 "$PROCEDURE_SKILLS" --staged     || status=$?  # G2/G3, warn stage: never non-zero for now
 "$OPERATING_INFERENCE" --staged  || status=$?
+"$INSTRUCTION_SIZE" --staged     || status=$?  # warns when over; non-zero only if it cannot measure
 
 exit "$status"

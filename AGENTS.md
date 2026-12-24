@@ -125,7 +125,7 @@ Three are easy to get wrong:
 
 - Ontology + Taxonomy: `00-vision/01-ontology.ttl` is the source combining the domain ontology (dark factory pattern in OWL) and knowledge taxonomy (SKOS + ef:kind for the canonical tree). Editorial workflow is governed by the maintain-ontology skill (and evolving 04-standards policy).
 - MCP-first and canonical source policy: `04-standards/05-canonical-doc-sources/` and `04-standards/04-mcp/`
-- Agent skills create-side contract (skill vs tool vs runbook vs prompt pack): `04-standards/03-agent-skills/agent-skills.md`
+- Agent skills: creating them (skill vs tool vs runbook vs prompt pack) and editing them or this file (requirement 10): `04-standards/03-agent-skills/agent-skills.md`
 - Naming and documentation hygiene: `04-standards/01-naming-conventions/naming-conventions.md`
 - Refactoring discipline for mirrored research paths: `04-standards/06-research-mirror/research-mirror.md`
 - Session chairs (judgment seats vs skills vs tools vs component roles): `04-standards/14-session-chairs/session-chairs.md`

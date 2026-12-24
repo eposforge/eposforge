@@ -26,10 +26,11 @@ source_of_truth: yes
 
 ## Scope
 
-This standard is the create-side contract for agent skills in EposForge
-and in adopting repositories. It governs when to mint a skill, how the
-files are laid out, and how skills relate to tools, runbooks, and
-prompt packs.
+This standard is the create-and-edit contract for agent skills in
+EposForge and in adopting repositories. It governs when to mint a skill,
+how the files are laid out, how skills relate to tools, runbooks, and
+prompt packs, and how an existing skill is edited. Requirement 10 also
+covers agent instruction files (`AGENTS.md`, `CLAUDE.md`).
 
 It does not govern install/projection onto CLI surfaces (that is the
 consume-side contract: `skills/INSTALL.md` and EF-032 / EF-063). It
@@ -139,6 +140,25 @@ protocol or server assignment.
    for the vehicle-class table, the home-variable invocation contract,
    and gates G1-G4 that enforce this requirement mechanically.
 
+10. **Editing a skill or instruction file.** Rewriting from general
+    knowledge keeps what a model already knows and loses what it does not:
+    operator corrections, local facts, and exceptions. An agent that edits
+    one MUST:
+
+    1. State in the commit message the failure, decision, or changed fact
+       that prompted the edit. "Tidy" or "improve" alone is not a reason.
+    2. Change only what that reason needs. A wholesale rewrite or
+       shortening needs the operator's request or approval.
+    3. List in the commit message every rule, exception, or fact the edit
+       removes, and where it now lives or why it is obsolete. Compare old
+       and new line by line; do not list from memory. Rewording that
+       weakens a MUST or drops a condition counts as removal.
+    4. Rerun the skill's eval cases, if it has any, on the text being
+       committed. If they cannot be run, say so in the commit message.
+
+    Text about safety, privacy, secrets, or destructive actions is not
+    removed because a test shows no difference without it.
+
 ## Conformance
 
 - Verify the standard is listed:
@@ -156,6 +176,10 @@ protocol or server assignment.
   store verb is a [Tool Transport] tool.
 - Verify the program-first wrapping requirement is stated:
   `rg -n "Program-first wrapping" 04-standards/03-agent-skills/agent-skills.md`
+- Verify the editing requirement is stated:
+  `rg -n "Editing a skill or instruction file" 04-standards/03-agent-skills/agent-skills.md`
+- Instruction-file size (warning only):
+  `.eposforge/source-control-ci/github-and-actions/scripts/check-instruction-size.sh`
 - Verify `skills/INSTALL.md` states the unset-home-variable rule:
   `rg -n "not installed" skills/INSTALL.md`
 

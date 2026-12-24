@@ -14,7 +14,7 @@ This section is the source of truth for cross-cutting standards adopted by EposF
 - [00-standards-meta/standards-meta.md](00-standards-meta/standards-meta.md)
 - [01-naming-conventions/naming-conventions.md](01-naming-conventions/naming-conventions.md)
 - [02-ontology-taxonomy/ontology-taxonomy.md](02-ontology-taxonomy/ontology-taxonomy.md)  (supersedes the previous vocabulary standard)
-- [03-agent-skills/agent-skills.md](03-agent-skills/agent-skills.md) — skill create-side contract; skill vs tool vs runbook vs prompt pack
+- [03-agent-skills/agent-skills.md](03-agent-skills/agent-skills.md) — creating and editing skills; skill vs tool vs runbook vs prompt pack
 - [04-mcp/README.md](04-mcp/README.md) — MCP-first: consume existing MCP and expose factory store verbs as tools
 - [05-canonical-doc-sources/README.md](05-canonical-doc-sources/README.md) — AGENTS.md as canonical entry; IDE files are thin pointers
 - [06-research-mirror/research-mirror.md](06-research-mirror/research-mirror.md)
