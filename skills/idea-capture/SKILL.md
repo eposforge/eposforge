@@ -70,8 +70,10 @@ backlog ID in this repo, or `<repo>:<ID>`. Use only these types:
   source only; never write an inverse. Never edit a backlog item to point back.
 - Every target must exist. If one does not, report it instead of writing it. If
   it is in a repo you cannot read, call it unverified.
-- Propose edges and write the ones the operator accepts, or all of them if they
-  asked not to be consulted.
+- Write the edges the note and the entries support, and report each one added.
+  Ask first only for `supersedes`, because it usually leads to the target being
+  rejected. (Changed 2026-12-26: asking about every edge had no recorded reason,
+  and a wrong edge is visible in the report and easy to remove.)
 - Changing an entry later means rechecking its edges.
 
 ## Entry template

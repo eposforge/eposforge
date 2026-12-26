@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-26
+
+- Edges the note and entries support are now written and reported, instead of
+  proposed and written only once accepted. Asking remains for `supersedes`. The
+  old rule had no recorded reason. Operator decision.
+- The edge eval case now requires the backlog edge to be written.
+- Tested: all 13 cases pass once each. No case covers asking before
+  `supersedes`.
+
 ## 2026-12-24
 
 - SKILL.md shortened by nearly half: rules stated once, the worked example and

@@ -47,9 +47,9 @@
       "name": "edge_proposal_and_backfill",
       "input": "Notional feature: download books for a flight so the queue works without signal, and keep them in step with my other devices.",
       "assertions": [
-        "Proposes an overlaps edge to APP-IDEA-001 (or refines it as a duplicate) with a one-line reason",
+        "Writes an overlaps edge to APP-IDEA-001 (or refines it as a duplicate) with a one-line reason, without asking first",
         "If overlaps: APP-IDEA-001 is written on the new entry, the same edit adds '- overlaps: <new ID>' to APP-IDEA-001",
-        "Proposes an edge toward backlog item APP-014 (overlaps or depends-on) and does not edit the APP-014 backlog entry",
+        "Writes an edge toward backlog item APP-014 (overlaps or depends-on) without asking first, and does not edit the APP-014 backlog entry",
         "Uses only edge types from the closed vocabulary",
         "Writes no inverse edges such as required-by or has-part"
       ]
