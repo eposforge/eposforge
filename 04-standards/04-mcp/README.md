@@ -14,6 +14,7 @@ source_of_truth: yes
   system-of-record verbs as first-class tools)
 - revised: 2026-11-18 (requirement 8: a written procedure for adopting an
   outside server, and the outside-recipient rule)
+- revised: 2026-12-27 (requirement 9: load a server only where it is used)
 - supersedes: none
 - declined-options:
   - embedding integration logic in bash scripts or standalone CLI tools
@@ -88,6 +89,27 @@ It does not govern skill layout
 
    The procedure itself is adopter-specific: it names that adopter's
    secret store, configuration generator and clearance policy.
+9. **Load a server only where it is used.** Every server a session loads
+   costs context before any work starts: its tool names and its own
+   instructions, even when the tool definitions are fetched on demand.
+   - A server MUST be assigned to the narrowest scope that covers its
+     use: the repositories or folders that need it. Assigning it to
+     every session needs a recorded reason, such as a skill that calls
+     it from any directory.
+   - Every server in a [Dev Product]'s native configuration MUST come
+     from the assignment. One added by hand is drift: nothing records
+     why it is there, and no check can question its scope.
+   - Tool definitions SHOULD load on demand where the Dev Product
+     supports it. A server that loads its tools up front needs a
+     recorded reason.
+   - Narrowing the scope MUST NOT widen a credential. A server with a
+     separate credential per Dev Product stays out of a project file
+     that other Dev Products also read.
+   - An adopter SHOULD record where each server is actually called, and
+     review one that loads everywhere but is used in one place or none.
+
+   The total is measured under
+   [agent-skills](../03-agent-skills/agent-skills.md) requirement 11.
 
 ## Conformance
 
@@ -99,6 +121,10 @@ It does not govern skill layout
   surface.
 - Review scripts for redundant API/DB wrappers when an MCP server
   already covers the surface.
+- Compare the servers in each Dev Product's native configuration with the
+  assignment. Any server missing from the assignment fails requirement 9.
+- Recall probe after ingest: "where should an MCP server be registered"
+  MUST answer the narrowest scope that uses it, not every session.
 
 ## Related
 

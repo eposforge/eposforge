@@ -159,6 +159,36 @@ protocol or server assignment.
     Text about safety, privacy, secrets, or destructive actions is not
     removed because a test shows no difference without it.
 
+11. **Progressive disclosure.** Agent context is loaded in stages, and
+    each stage costs every session or run that reaches it. Put text in
+    the latest stage that still works:
+
+    | Stage | Loaded | Holds | Limit |
+    |---|---|---|---|
+    | Instruction file | Every session | Only what every session needs and an agent could not find by itself | Set one per file; warn over it |
+    | Skill `description` | Every session, for every installed skill | What the skill does and its trigger phrases | 1,024 characters (the agentskills.io maximum); aim for 600 |
+    | `SKILL.md` body | When the skill is used | What every run needs: rules, order, gates, and which file to read at which step | 10,000 bytes; over it, split or record why not |
+    | `references/`, `scripts/` | When a step needs it | Detail that one step or branch needs | None |
+
+    1. `SKILL.md` MUST name every file in `references/` and say when to
+       read it. An unnamed file is never read.
+    2. A split MUST move text word for word. Rewording is a separate
+       edit under requirement 10.
+    3. A safety, privacy, or approval rule that applies before a step is
+       reached MUST stay in `SKILL.md`.
+    4. Two instruction files that load in the same session MUST NOT
+       repeat each other. When a file for other tools repeats one that
+       is already loaded, name the sections still worth reading.
+    5. Install a skill only on surfaces where it is used, and turn off
+       vendor-supplied skills nobody uses. A CLI may cap the skill
+       list; past the cap, unused skills push out the descriptions of
+       used ones.
+    6. An adopter MUST measure what a real session loads before any work
+       starts, in tokens, against a limit it set, and MUST report a
+       session start that passes the limit. File sizes alone miss tools
+       and skills the vendor adds. MCP servers are part of that total:
+       see [mcp-first routing](../04-mcp/README.md) requirement 9.
+
 ## Conformance
 
 - Verify the standard is listed:
@@ -180,9 +210,14 @@ protocol or server assignment.
   `rg -n "Editing a skill or instruction file" 04-standards/03-agent-skills/agent-skills.md`
 - Instruction-file size (warning only):
   `.eposforge/source-control-ci/github-and-actions/scripts/check-instruction-size.sh`
-- Skill health: links, copies, size, and requirement 10's commit-message
-  account (warning only):
+- Skill health: links, copies, size, description length, unnamed
+  reference files, and requirement 10's commit-message account (warning
+  only):
   `.eposforge/source-control-ci/github-and-actions/scripts/check-skill-health.py`
+- Verify the staged-loading requirement is stated:
+  `rg -n "Progressive disclosure" 04-standards/03-agent-skills/agent-skills.md`
+- Recall probe after ingest: "how much context should a skill load at
+  session start" MUST name this standard and the four stages.
 - Verify `skills/INSTALL.md` states the unset-home-variable rule:
   `rg -n "not installed" skills/INSTALL.md`
 

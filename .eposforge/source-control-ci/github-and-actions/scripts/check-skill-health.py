@@ -24,6 +24,9 @@ Checks
   drifted-copy       a same-named copy that is neither identical nor a pointer
   size-over          a canonical skill passes SIZE_LIMIT for the first time
   size-growth        a canonical skill is GROWTH larger than its baseline
+  description-size   a description is over DESCRIPTION_LIMIT; every session loads it
+  unlinked-reference a file in references/ that SKILL.md never names, so no agent
+                     knows to read it
   removal-account    an edit deletes lines; its message does not say what went
   eval-not-run       a skill with eval cases was edited; its message is silent on them
 
@@ -48,6 +51,7 @@ from pathlib import Path, PurePosixPath
 SIZE_LIMIT = 10_000   # bytes
 GROWTH = 1.20
 REWRITE_LINES = 10    # --commits reports a rewording only from this many lines
+DESCRIPTION_LIMIT = 1_024   # characters; the agentskills.io maximum
 POINTER_MAX = 3_000   # bytes; a longer same-named file is a copy, not a pointer
 
 _LINK = re.compile(r"\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+[\"'][^)]*)?\)")
@@ -77,14 +81,15 @@ def finding(check: str, path: str, detail: str, **extra) -> dict:
 
 # --- text checks -----------------------------------------------------------
 
-def frontmatter_problem(text: str) -> str | None:
+def read_frontmatter(text: str) -> tuple[dict[str, str], str | None]:
+    """(keys, what is wrong). Keys are empty when the block cannot be read."""
     lines = text.lstrip("\ufeff").splitlines()
     if not lines or lines[0].strip() != "---":
-        return "no opening --- block"
+        return {}, "no opening --- block"
     try:
         end = next(i for i, l in enumerate(lines[1:], 1) if l.strip() == "---")
     except StopIteration:
-        return "opening --- block is never closed"
+        return {}, "opening --- block is never closed"
     keys: dict[str, str] = {}
     block = lines[1:end]
     for i, line in enumerate(block):
@@ -92,10 +97,10 @@ def frontmatter_problem(text: str) -> str | None:
             continue
         m = re.match(r"([\w.-]+):(?:\s+(.*))?$", line)
         if not m:
-            return f"line {i + 2} is not 'key: value'"
+            return {}, f"line {i + 2} is not 'key: value'"
         value = (m.group(2) or "").strip()
         if value and value[0] not in "\"'|>[{&*!" and re.search(r":\s", value):
-            return f"'{m.group(1)}' has an unquoted ': ', which YAML rejects"
+            return {}, f"'{m.group(1)}' has an unquoted ': ', which YAML rejects"
         if not value or re.fullmatch(r"[|>][+-]?\d?", value):
             nested = []
             for l in block[i + 1:]:
@@ -105,7 +110,7 @@ def frontmatter_problem(text: str) -> str | None:
             value = " ".join(nested).strip()
         keys[m.group(1)] = value.strip("\"'")
     missing = [k for k in ("name", "description") if not keys.get(k)]
-    return f"missing {' and '.join(missing)}" if missing else None
+    return keys, f"missing {' and '.join(missing)}" if missing else None
 
 
 def strip_code(text: str) -> str:
@@ -175,11 +180,20 @@ def size_problem(size: int, base: int | None) -> tuple[str, str] | None:
     return None
 
 
+def unlinked_references(path: str, text: str, tracked: list[str]) -> list[str]:
+    """Files under this skill's references/ that SKILL.md does not name."""
+    folder = f"{PurePosixPath(path).parent}/references/"
+    return [p[len(folder):] for p in tracked
+            if p.startswith(folder) and PurePosixPath(p).name not in text]
+
+
 def check_tree(root: Path, mode: str, ref: str, baselines: dict | None) -> list[dict]:
     staged = mode == "staged"
-    tracked, links = [], []
+    tracked, links, every = [], [], []
     for row in git("ls-files", "-s", "-z").split("\0"):
         info, _, path = row.partition("\t")
+        if path and (staged or (root / path).exists()):
+            every.append(path)
         if info.startswith("120000 "):
             if is_skill(path) or PurePosixPath(path).parent.name == "skills":
                 links.append(path)      # an installed link, not a skill's own text
@@ -238,7 +252,8 @@ def check_tree(root: Path, mode: str, ref: str, baselines: dict | None) -> list[
         data = read(path)
         text = data.decode("utf-8", "replace")
         edited = touched is None or path in touched
-        if edited and (why := frontmatter_problem(text)):
+        keys, why = read_frontmatter(text)
+        if edited and why:
             out.append(finding("frontmatter", path, why))
         if path in proj:
             canonical = read(proj[path]).decode("utf-8", "replace")
@@ -247,6 +262,12 @@ def check_tree(root: Path, mode: str, ref: str, baselines: dict | None) -> list[
         else:
             for target in missing_links(root, path, text):
                 out.append(finding("broken-link", path, target))
+            for name in unlinked_references(path, text, every):
+                out.append(finding("unlinked-reference", path, name))
+            length = len(keys.get("description", ""))
+            if edited and length > DESCRIPTION_LIMIT:
+                out.append(finding("description-size", path,
+                                   f"{length} characters, over {DESCRIPTION_LIMIT}; every session loads it"))
             if edited and (big := size_problem(len(data), baseline(path))):
                 out.append(finding(big[0], path, big[1], size=len(data), baseline=baseline(path)))
     # A pointer left behind when its canonical skill is gone has no pair above.
