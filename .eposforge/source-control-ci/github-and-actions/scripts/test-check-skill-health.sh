@@ -247,6 +247,20 @@ message "More rules. Evals not run: no budget.";     silent "the message says wh
 git -C "$R" commit -q -m "More rules"
 run "$R" "$CHECK" --commits HEAD~1..HEAD; warns "--commits: evals not mentioned" eval-not-run skills/alpha/SKILL.md
 
+echo "== --commits ignores a small equal rewording; --message does not"
+R2="$TMP/reword"
+mk_repo "$R2"
+F2="$R2/skills/alpha/SKILL.md"
+put "$F2" "$(seq -f 'rule %g' 1 30)"
+save "$R2"
+sed -i -E 's/^rule ([1-9])$/step \1/' "$F2"; git -C "$R2" add -A   # 9 lines for 9
+echo "Reword" > "$M"
+run "$R2" "$CHECK" --message "$M"; warns "nine lines reworded, at commit time" removal-account skills/alpha/SKILL.md
+git -C "$R2" commit -q -m "Reword"
+run "$R2" "$CHECK" --commits HEAD~1..HEAD; silent "nine lines reworded, already committed"
+sed -i -E 's/^rule (1[0-9])$/step \1/' "$F2"; save "$R2" "Reword more"   # 10 for 10
+run "$R2" "$CHECK" --commits HEAD~1..HEAD; warns "ten lines reworded, already committed" removal-account skills/alpha/SKILL.md
+
 echo "== cannot check => exit 2, never a clean result"
 mkdir -p "$TMP/plain"
 run "$TMP/plain" env GIT_CEILING_DIRECTORIES="$TMP" "$CHECK"; cannot "not a repository"
