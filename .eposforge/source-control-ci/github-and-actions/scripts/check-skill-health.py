@@ -177,15 +177,22 @@ def size_problem(size: int, base: int | None) -> tuple[str, str] | None:
 
 def check_tree(root: Path, mode: str, ref: str, baselines: dict | None) -> list[dict]:
     staged = mode == "staged"
-    tracked = [p for p in git("ls-files", "-z").split("\0") if p and is_skill(p)]
+    tracked, links = [], []
+    for row in git("ls-files", "-s", "-z").split("\0"):
+        info, _, path = row.partition("\t")
+        if info.startswith("120000 "):
+            if is_skill(path) or PurePosixPath(path).parent.name == "skills":
+                links.append(path)      # an installed link, not a skill's own text
+        elif path and is_skill(path):
+            tracked.append(path)
     if staged:
         diff = ["diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"]
-        touched = {p for p in git(*diff).split("\0") if is_skill(p)}
+        touched = {p for p in git(*diff).split("\0") if p}
         gone = [p for p in git("diff", "--cached", "--name-only", "-z", "--no-renames",
                                "--diff-filter=D").split("\0") if p]
     elif mode == "changed":
         touched = {p for p in git("diff", "--name-only", "-z", "--diff-filter=ACMR",
-                                  f"{ref}...HEAD").split("\0") if is_skill(p)}
+                                  f"{ref}...HEAD").split("\0") if p}
         gone = [p for p in git("diff", "--name-only", "-z", "--no-renames", "--diff-filter=D",
                                f"{ref}...HEAD").split("\0") if p]
         ref = git("merge-base", ref, "HEAD").strip()
@@ -223,6 +230,10 @@ def check_tree(root: Path, mode: str, ref: str, baselines: dict | None) -> list[
         wanted = set(tracked) if gone else {p for p in tracked if p in touched or proj.get(p) in touched}
 
     out = []
+    for path in links:
+        if (touched is None or gone or path in touched) and os.path.islink(root / path):
+            if bad := link_problem(root / path):
+                out.append(finding("broken-projection", path, bad))
     for path in sorted(wanted):
         data = read(path)
         text = data.decode("utf-8", "replace")
@@ -296,6 +307,14 @@ def check_commits(span: str) -> list[dict]:
     return out
 
 
+def link_problem(entry: Path) -> str | None:
+    if not entry.exists():
+        return f"links to {os.readlink(entry)}, which is not there"
+    if entry.is_dir() and not (entry / "SKILL.md").is_file():
+        return "links to a folder with no SKILL.md"
+    return None
+
+
 def check_surface(folder: str) -> list[dict]:
     root = Path(folder).expanduser()
     try:
@@ -304,12 +323,8 @@ def check_surface(folder: str) -> list[dict]:
         raise CannotCheck(f"cannot read skills folder {folder}: {e.strerror}") from e
     out = []
     for entry in entries:
-        if not entry.is_symlink():
-            continue
-        if not entry.exists():
-            out.append(finding("broken-projection", str(entry), f"links to {os.readlink(entry)}, which is not there"))
-        elif entry.is_dir() and not (entry / "SKILL.md").is_file():
-            out.append(finding("broken-projection", str(entry), "links to a folder with no SKILL.md"))
+        if entry.is_symlink() and (bad := link_problem(entry)):
+            out.append(finding("broken-projection", str(entry), bad))
     return out
 
 
