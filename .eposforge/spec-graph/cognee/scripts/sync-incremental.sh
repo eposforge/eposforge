@@ -41,9 +41,37 @@ if [[ -z "${ADDED}" && -z "${MODIFIED}" && -z "${DELETED}" ]]; then
   exit 0
 fi
 
-cd "${REPO_ROOT}/.eposforge/spec-graph/cognee/sync"
-epos-secrets uv run cognee-sync --ontology-key "${COGNEE_ONTOLOGY_KEY:-eposforge}" \
+# The state DB is keyed by absolute path, and cognee-sync reads the files itself:
+# a relative name is not found, and if found would be stored as a second document.
+absolute() { [[ -z "$1" ]] || sed "s|^|${REPO_ROOT}/|" <<<"$1"; }
+ADDED="$(absolute "${ADDED}")"
+MODIFIED="$(absolute "${MODIFIED}")"
+DELETED="$(absolute "${DELETED}")"
+
+# --project, not --directory: stay in the repository root, so a relative path in the
+# forwarded arguments (--upload-ontology) resolves. The settings match bulk-rebuild.sh.
+COGNEE_HTTP_TIMEOUT="${COGNEE_HTTP_TIMEOUT:-3600}" \
+COGNEE_CHUNKS_PER_BATCH="${COGNEE_CHUNKS_PER_BATCH:-6}" \
+AZURE_API_BASE=https://fp-llm-gateway.openai.azure.com/ \
+AZURE_API_VERSION=2024-12-01-preview \
+INFERENCE_PROVIDER=azure-foundry \
+COGNEE_REQUIRE_AZURE_ROUTING=1 \
+INFERENCE_BUDGET_REPO_KEY=eposforge \
+COGNEE_TOKEN_USAGE_FILE=/mnt/raid-storage/docker-volume-mounts/cognee/data/token-usage.jsonl \
+LLM_MODEL=azure/mdl-openai-gpt41mini-std-eus2-r1 \
+EMBEDDING_MODEL=azure/mdl-openai-textembed3large-std-eus2-r1 \
+epos-secrets uv run --project "${REPO_ROOT}/.eposforge/spec-graph/cognee/sync" cognee-sync --ontology-key "${COGNEE_ONTOLOGY_KEY:-eposforge}" \
     "${EXTRA_ARGS[@]}" \
     ${ADDED:+--added ${ADDED}} \
     ${MODIFIED:+--modified ${MODIFIED}} \
     ${DELETED:+--deleted ${DELETED}}
+
+[[ " ${EXTRA_ARGS[*]} " != *" --dry-run "* ]] || exit 0
+
+# As in bulk-rebuild.sh: without a checkpoint the new nodes are lost on an unclean stop.
+if curl -sf -X POST "${COGNEE_API_URL:-http://127.0.0.1:18000}/api/v1/search" -H 'Content-Type: application/json' \
+     -d '{"searchType":"CYPHER","query":"CHECKPOINT"}' >/dev/null; then
+  echo "sync-incremental: checkpoint issued"
+else
+  echo "sync-incremental: WARNING — checkpoint call failed; the update may not survive an unclean stop" >&2
+fi
