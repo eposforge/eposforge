@@ -184,7 +184,8 @@ def unlinked_references(path: str, text: str, tracked: list[str]) -> list[str]:
     """Files under this skill's references/ that SKILL.md does not name."""
     folder = f"{PurePosixPath(path).parent}/references/"
     return [p[len(folder):] for p in tracked
-            if p.startswith(folder) and PurePosixPath(p).name not in text]
+            if p.startswith(folder) and not re.search(
+                rf"(?<![\w.-]){re.escape(PurePosixPath(p).name)}(?![\w-])", text)]
 
 
 def check_tree(root: Path, mode: str, ref: str, baselines: dict | None) -> list[dict]:
