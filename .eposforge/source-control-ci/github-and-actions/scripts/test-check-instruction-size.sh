@@ -117,7 +117,7 @@ REPO4="$TMP/repo4"
 mk_repo "$REPO4"
 DEST="$REPO4/.eposforge/source-control-ci/github-and-actions/scripts"
 mkdir -p "$DEST"
-for name in $(grep -oE 'check-[a-z-]+\.sh' "$SCRIPT_DIR/hooks/pre-commit" | sort -u); do
+for name in $(grep -oE 'check-[a-z-]+\.(sh|py)' "$SCRIPT_DIR/hooks/pre-commit" | sort -u); do
   printf '#!/usr/bin/env bash\nexit 0\n' > "$DEST/$name"
   chmod +x "$DEST/$name"
 done

@@ -81,8 +81,18 @@ host-absolute paths are committed — fragments derive the repo root from
 
 | Hook | Fragment | Purpose |
 |---|---|---|
-| `pre-commit` | `scripts/hooks/pre-commit` | Run `check-sensitive-literals.sh --staged` and `check-installed-scripts-layout.sh` |
-| `commit-msg` | `scripts/hooks/commit-msg` | Append exact DCO trailer (Dialedin2014) when no Signed-off-by present |
+| `pre-commit` | `scripts/hooks/pre-commit` | Run `check-sensitive-literals.sh --staged` and `check-installed-scripts-layout.sh`; warn on skill health with `check-skill-health.py --staged` |
+| `commit-msg` | `scripts/hooks/commit-msg` | Append exact DCO trailer (Dialedin2014) when no Signed-off-by present; warn when a skill edit's message omits what was removed or whether evals ran (`check-skill-health.py --message`) |
+
+### Skill health
+
+`scripts/check-skill-health.py` checks each `SKILL.md`: frontmatter, relative
+links, pointers and copies against the canonical skill, and size (over 10,000
+bytes for the first time, or 20% over its baseline). It only reports. It exits
+2 when it cannot check, and says nothing when a skill is healthy. An adopter can
+run it across several repositories with `--json`, `--baselines` and `--commits`,
+and check installed skill folders with `--surface`. Acting on a finding is a
+person's decision: size alone is not a reason to shorten a skill.
 
 ### Adapter-script layout enforcement
 

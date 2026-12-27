@@ -14,9 +14,10 @@ VEHICLE_CLASS="${SCRIPTS_DIR}/check-vehicle-class.sh"
 PROCEDURE_SKILLS="${SCRIPTS_DIR}/check-procedure-skills.sh"
 OPERATING_INFERENCE="${SCRIPTS_DIR}/check-operating-inference.sh"
 INSTRUCTION_SIZE="${SCRIPTS_DIR}/check-instruction-size.sh"
+SKILL_HEALTH="${SCRIPTS_DIR}/check-skill-health.py"
 
 status=0
-for script in "$SENSITIVE_LITERALS" "$LAYOUT_CHECK" "$VEHICLE_CLASS" "$PROCEDURE_SKILLS" "$OPERATING_INFERENCE" "$INSTRUCTION_SIZE"; do
+for script in "$SENSITIVE_LITERALS" "$LAYOUT_CHECK" "$VEHICLE_CLASS" "$PROCEDURE_SKILLS" "$OPERATING_INFERENCE" "$INSTRUCTION_SIZE" "$SKILL_HEALTH"; do
   if [[ ! -x "$script" ]]; then
     echo "ERROR: checker script is missing or not executable: $script" >&2
     status=1
@@ -31,5 +32,6 @@ done
 "$PROCEDURE_SKILLS" --staged     || status=$?  # G2/G3, warn stage: never non-zero for now
 "$OPERATING_INFERENCE" --staged  || status=$?
 "$INSTRUCTION_SIZE" --staged     || status=$?  # warns when over; non-zero only if it cannot measure
+"$SKILL_HEALTH" --staged         || status=$?  # warns; non-zero only if it cannot check
 
 exit "$status"

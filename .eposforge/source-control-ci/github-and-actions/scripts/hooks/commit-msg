@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # commit-msg fragment owned by source-control-ci.
+# Warns when a skill edit's message leaves out what was removed or whether its
+# eval cases ran (Standard 03, requirement 10). A warning never blocks.
 # Appends canonical DCO trailer (for agent runtime) when absent.
 # Composed into .git/hooks/commit-msg by:
 #   bash .eposforge/source-control-ci/github-and-actions/scripts/install-hooks.sh
@@ -44,6 +46,11 @@ main() {
     exit 1
   fi
   append_trailer "$msg_file"
+  local health
+  health="$(git rev-parse --show-toplevel)/.eposforge/source-control-ci/github-and-actions/scripts/check-skill-health.py"
+  if [ -x "$health" ]; then
+    "$health" --message "$msg_file" || true  # it prints its own reason when it cannot check
+  fi
 }
 
 main "$@"

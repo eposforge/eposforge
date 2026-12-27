@@ -180,6 +180,9 @@ protocol or server assignment.
   `rg -n "Editing a skill or instruction file" 04-standards/03-agent-skills/agent-skills.md`
 - Instruction-file size (warning only):
   `.eposforge/source-control-ci/github-and-actions/scripts/check-instruction-size.sh`
+- Skill health: links, copies, size, and requirement 10's commit-message
+  account (warning only):
+  `.eposforge/source-control-ci/github-and-actions/scripts/check-skill-health.py`
 - Verify `skills/INSTALL.md` states the unset-home-variable rule:
   `rg -n "not installed" skills/INSTALL.md`
 
