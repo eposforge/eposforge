@@ -222,6 +222,63 @@ sys.exit((f["check"], f["path"], f["size"], f["baseline"]) != ("size-growth", "s
 sized "$R/skills/beta/SKILL.md" 10001; git -C "$R" add -A
 run "$R" "$CHECK" --staged; warns "a new skill over the limit" size-over skills/beta/SKILL.md
 
+echo "== description-size"
+R="$TMP/description"
+mk_repo "$R"
+F="$R/skills/alpha/SKILL.md"
+mkdir -p "$(dirname "$F")"
+# described <characters> [letter]: a skill whose description is that long
+described() {
+  local d; d="$(printf "%${1}s" '')"
+  printf -- '---\nname: sample\ndescription: %s\n---\nx\n' "${d// /${2:-d}}" > "$F"
+}
+described 1024; git -C "$R" add -A
+run "$R" "$CHECK" --staged; silent "exactly 1,024 characters"
+described 1024 é
+run "$R" "$CHECK"; silent "characters are counted, not bytes"
+described 1025; git -C "$R" add -A
+run "$R" "$CHECK" --staged; warns "--staged: 1,025 characters" description-size skills/alpha/SKILL.md 1025
+run "$R" "$CHECK"; warns "whole tree: 1,025 characters" description-size skills/alpha/SKILL.md 1025
+save "$R"
+echo readme > "$R/README.md"; git -C "$R" add -A
+run "$R" "$CHECK" --staged; silent "--staged: a commit that does not touch the skill"
+HALF="$(printf '%600s' '' | tr ' ' d)"
+printf -- '---\nname: sample\ndescription: >-\n  %s\n  %s\n---\nx\n' "$HALF" "$HALF" > "$F"
+run "$R" "$CHECK"; warns "a folded description is counted whole" description-size skills/alpha/SKILL.md 1201
+printf -- '---\nname: sample\ndescription: short\nnotes: %s%s\n---\n%s%s\n' "$HALF" "$HALF" "$HALF" "$HALF" > "$F"
+run "$R" "$CHECK"; silent "other long text is not a description"
+
+echo "== unlinked-reference"
+R="$TMP/unlinked"
+mk_repo "$R"
+F="$R/skills/alpha/SKILL.md"
+REFS="$R/skills/alpha/references"
+mkdir -p "$REFS/deep" "$R/skills/alpha/scripts" "$R/references"
+put "$F" $'At step 2 read [the guide](references/guide.md).\nFor tables, `references/deep/tables.md`.'
+echo g > "$REFS/guide.md"; echo t > "$REFS/deep/tables.md"
+echo s > "$R/skills/alpha/scripts/tool.sh"; echo o > "$R/references/other.md"
+git -C "$R" add -A
+run "$R" "$CHECK" --staged; silent "linked, named in a subfolder, and files outside the skill's references/"
+save "$R"
+echo n > "$REFS/draft.md"
+run "$R" "$CHECK"; silent "a file not in Git yet"
+echo "Then stop." >> "$F"; git -C "$R" add -A
+run "$R" "$CHECK" --staged; warns "--staged: an edited skill with a new reference file it never names" unlinked-reference skills/alpha/SKILL.md draft.md
+save "$R"
+run "$R" "$CHECK"; warns "whole tree: the same file" unlinked-reference skills/alpha/SKILL.md draft.md
+echo "See draft.md" >> "$REFS/guide.md"
+run "$R" "$CHECK"; warns "named only by another reference file" unlinked-reference skills/alpha/SKILL.md draft.md
+echo 'If it is a draft, read `references/draft.md`.' >> "$F"
+run "$R" "$CHECK"; silent "once SKILL.md names it"
+echo s > "$REFS/style-guide.md"; git -C "$R" add -A
+put "$F" $'Read `references/style-guide.md`, `references/draft.md` and `references/deep/tables.md`.'
+run "$R" "$CHECK"; warns "guide.md is not named by naming style-guide.md" unlinked-reference skills/alpha/SKILL.md guide.md
+git -C "$R" rm -q -f skills/alpha/references/style-guide.md
+put "$F" "Steps only."; git -C "$R" add -A
+run "$R" "$CHECK"
+if [[ "$RC" == 0 && "$(grep -c 'WARNING: unlinked-reference: skills/alpha/SKILL.md' <<<"$OUT")" == 3 ]]; then
+  ok "one warning for each file not named"; else bad "one warning for each file not named" "$(detail)"; fi
+
 echo "== removal-account and eval-not-run"
 R="$TMP/message"
 mk_repo "$R"
