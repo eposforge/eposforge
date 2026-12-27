@@ -68,3 +68,5 @@ jobs:
         run: bash .eposforge/source-control-ci/github-and-actions/scripts/test-check-operating-inference.sh
       - name: Instruction size fixtures
         run: bash .eposforge/source-control-ci/github-and-actions/scripts/test-check-instruction-size.sh
+      - name: Skill health fixtures
+        run: bash .eposforge/source-control-ci/github-and-actions/scripts/test-check-skill-health.sh

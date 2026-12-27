@@ -9,4 +9,5 @@ python3 "$ROOT/.eposforge/source-control-ci/github-and-actions/scripts/check-com
 bash "$ROOT/.eposforge/source-control-ci/github-and-actions/scripts/test-check-vehicle-class.sh"
 bash "$ROOT/.eposforge/source-control-ci/github-and-actions/scripts/test-check-procedure-skills.sh"
 bash "$ROOT/.eposforge/source-control-ci/github-and-actions/scripts/test-check-operating-inference.sh"
+bash "$ROOT/.eposforge/source-control-ci/github-and-actions/scripts/test-check-skill-health.sh"
 bash "$ROOT/.eposforge/source-control-ci/github-and-actions/scripts/check-operating-inference.sh"
